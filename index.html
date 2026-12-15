@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <a href="#road-stage" class="skip-link">Skip to horizon road</a>
@@ -143,8 +143,13 @@
           </div>
         </div>
 
-        <!-- Live Dual-Tab Software Preview Frame -->
-        <div class="app-frame">
+        <!-- Portrait + Live Dual-Tab Software Preview Frame -->
+        <div class="about-media-col">
+          <div class="about-portrait-frame">
+            <img src="./assets/bishal.jpg" alt="Bishal Khatri" loading="lazy" />
+          </div>
+
+          <div class="app-frame">
           <div class="app-frame-bar">
             <div class="frame-tabs" role="tablist" aria-label="Code preview">
               <button type="button" class="frame-tab active" data-pane="api" role="tab" aria-selected="true">ProjectsController.cs</button>
@@ -182,6 +187,7 @@
             <span><span class="diff-add">+32</span> <span class="diff-del">-4</span></span>
             <span>main • Bishal1991</span>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -445,6 +451,6 @@
   <!-- Quiet Status Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

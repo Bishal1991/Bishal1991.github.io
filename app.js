@@ -138,11 +138,14 @@
     btn.className = 'roadside-card' + (stop.featured ? ' is-featured' : '');
     btn.dataset.open = stop.id;
     btn.dataset.stop = String(idx);
+    const topRight = stop.id === 'about'
+      ? `<img class="roadside-avatar" src="./assets/bishal.jpg" alt="Bishal Khatri" />`
+      : `<span class="roadside-badge">${stop.badge}</span>`;
     btn.innerHTML = `
       <div>
         <div class="roadside-card-top">
           <span class="roadside-num">${stop.num}</span>
-          <span class="roadside-badge">${stop.badge}</span>
+          ${topRight}
         </div>
         <h2 class="roadside-title">${stop.title}</h2>
         <p class="roadside-desc">${stop.desc}</p>
