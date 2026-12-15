@@ -11,6 +11,7 @@
   let activeChapter = null;
   let toastTimer = null;
   let tunnelPaused = false;
+  let tunnelHoveringCard = false;
   let tunnelFilter = 'all';
   let allProjects = [];
 
@@ -922,6 +923,8 @@
       } else {
         el.setAttribute('aria-disabled', 'true');
       }
+      el.addEventListener('mouseenter', () => { tunnelHoveringCard = true; });
+      el.addEventListener('mouseleave', () => { tunnelHoveringCard = false; });
 
       const numStr = String(idx + 1).padStart(2, '0');
       const leftBadge = proj.featured
@@ -989,8 +992,8 @@
     const cy = th * 0.5 + smoothSteerY * 34;
 
     const ringCount = 16;
-    const baseStep = tunnelPaused ? 0 : 0.013;
-    tunnelRingPhase = (tunnelRingPhase + baseStep + Math.abs(tunnelVelocity) * 0.025) % 1;
+    const baseStep = (tunnelPaused || tunnelHoveringCard) ? 0 : 0.0045;
+    tunnelRingPhase = (tunnelRingPhase + baseStep + Math.abs(tunnelVelocity) * 0.015) % 1;
 
     for (let i = 0; i < ringCount; i++) {
       const u = (i + tunnelRingPhase) / ringCount;
@@ -1021,11 +1024,11 @@
 
   function animateTunnel() {
     if (activeChapter === 'projects' && tunnelStates.length > 0) {
-      if (!isTunnelDragging && !tunnelPaused && !prefersReducedMotion) {
-        tunnelProgress += 0.0085;
+      if (!isTunnelDragging && !tunnelPaused && !tunnelHoveringCard && !prefersReducedMotion) {
+        tunnelProgress += 0.0022;
       }
       tunnelProgress += tunnelVelocity;
-      tunnelVelocity *= 0.9;
+      tunnelVelocity *= 0.88;
 
       smoothSteerX += (tunnelMouseX - smoothSteerX) * 0.07;
       smoothSteerY += (tunnelMouseY - smoothSteerY) * 0.07;
