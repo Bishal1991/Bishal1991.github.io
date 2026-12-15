@@ -99,10 +99,17 @@
     }
   ];
 
-  // True 3D world-space Z units along the converging highway
+  // True 3D world-space Z units along the infinite looping highway
   const STOP_SPACING = 2.55;
   const FIRST_STOP_Z = 2.75;
-  const MAX_ROAD_POS = (ROAD_STOPS.length - 1) * STOP_SPACING;
+  const LOOP_LEN = ROAD_STOPS.length * STOP_SPACING;
+
+  const SKY_STARS = Array.from({ length: 42 }, () => ({
+    rx: Math.random(),
+    ry: Math.random() * 0.56,
+    r: 0.6 + Math.random() * 1.1,
+    phase: Math.random() * Math.PI * 2
+  }));
 
   let roadPos = 0;
   let targetRoadPos = 0;
@@ -184,14 +191,15 @@
   mileBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const stopIdx = parseInt(btn.dataset.stop, 10);
-      targetRoadPos = stopIdx * STOP_SPACING;
+      const base = Math.round((targetRoadPos - stopIdx * STOP_SPACING) / LOOP_LEN) * LOOP_LEN;
+      targetRoadPos = base + stopIdx * STOP_SPACING;
     });
   });
 
-  // Wheel, Drag & Mouse-Steer Driving on the 3D Horizon Road
+  // Infinite Wheel, Drag & Mouse-Steer Driving on the 3D Horizon Road
   window.addEventListener('wheel', (e) => {
     if (activeChapter) return;
-    targetRoadPos = Math.max(0, Math.min(MAX_ROAD_POS, targetRoadPos + e.deltaY * 0.0042));
+    targetRoadPos += e.deltaY * 0.0042;
   }, { passive: true });
 
   roadStage.addEventListener('pointerdown', (e) => {
@@ -209,7 +217,7 @@
     const dy = e.clientY - lastRoadY;
     roadDragMoved += Math.abs(dy);
     lastRoadY = e.clientY;
-    targetRoadPos = Math.max(0, Math.min(MAX_ROAD_POS, targetRoadPos - dy * 0.0085));
+    targetRoadPos -= dy * 0.0085;
   }, { passive: true });
 
   window.addEventListener('pointerup', () => {
@@ -224,9 +232,9 @@
     }
     if (activeChapter) return;
     if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-      targetRoadPos = Math.min(MAX_ROAD_POS, targetRoadPos + STOP_SPACING);
+      targetRoadPos += STOP_SPACING;
     } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-      targetRoadPos = Math.max(0, targetRoadPos - STOP_SPACING);
+      targetRoadPos -= STOP_SPACING;
     }
   });
 
@@ -240,41 +248,137 @@
     };
   }
 
+  function drawMountainRidge(ctx, vpX, horizonY, layerCfg) {
+    const { parallax, maxH, valleyDip, seed, fillStyle, rimColor } = layerCfg;
+    const shiftX = (vpX - rw * 0.5) * parallax;
+    const steps = 64;
+
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY + 2);
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const x = t * rw;
+      // Distance from valley center: mountains rise proudly on left & right, dipping low in center for the highway pass
+      const distFromCenter = Math.abs((x - vpX) / (rw * 0.5));
+      const valleyMask = Math.pow(Math.min(1, Math.max(0, (distFromCenter - valleyDip) / (1 - valleyDip))), 1.15);
+
+      const wave =
+        Math.sin((t * 7.2 + seed) + shiftX * 0.002) * 0.48 +
+        Math.sin((t * 15.8 + seed * 2.1) + shiftX * 0.003) * 0.32 +
+        Math.cos((t * 29.0 + seed * 0.7)) * 0.2;
+      const ridgeH = (0.38 + (wave + 1) * 0.31) * maxH * valleyMask;
+      ctx.lineTo(x, horizonY - ridgeH);
+    }
+    ctx.lineTo(rw, horizonY + 2);
+    ctx.closePath();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+
+    if (rimColor) {
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+
   function drawHorizonRoad(vpX, horizonY, focal, camH) {
     const ctx = roadCtx;
 
-    // 1. Deep obsidian sky warming cleanly toward the horizon line (strictly above horizonY)
+    // 1. Rich multi-stop Sunset Sky (deep twilight zenith -> crimson dusk -> golden amber horizon)
     const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-    skyGrad.addColorStop(0, '#090a0d');
-    skyGrad.addColorStop(0.62, '#100d0e');
-    skyGrad.addColorStop(0.92, '#2a160d');
-    skyGrad.addColorStop(1, '#5a2a14');
+    skyGrad.addColorStop(0, '#070811');
+    skyGrad.addColorStop(0.36, '#141020');
+    skyGrad.addColorStop(0.68, '#4d1e1b');
+    skyGrad.addColorStop(0.88, '#b84a22');
+    skyGrad.addColorStop(1, '#f09c3b');
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, rw, horizonY);
 
-    // Subtle radial horizon sun-haze centered on the road vanishing point
-    const sunGrad = ctx.createRadialGradient(vpX, horizonY, 6, vpX, horizonY, rw * 0.42);
-    sunGrad.addColorStop(0, 'rgba(232, 168, 56, 0.42)');
-    sunGrad.addColorStop(0.32, 'rgba(232, 122, 53, 0.2)');
-    sunGrad.addColorStop(1, 'rgba(9, 10, 13, 0)');
-    ctx.fillStyle = sunGrad;
+    // Subtle twilight stars in upper sky
+    for (let i = 0; i < SKY_STARS.length; i++) {
+      const st = SKY_STARS[i];
+      const twinkle = 0.35 + 0.55 * Math.sin(roadTime * 1.4 + st.phase);
+      ctx.fillStyle = `rgba(243, 239, 230, ${(twinkle * 0.55).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(st.rx * rw, st.ry * horizonY, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Atmospheric sunset sun bloom centered on the valley pass
+    const sunY = horizonY - Math.min(22, horizonY * 0.08);
+    const sunR = Math.max(26, Math.min(48, rw * 0.036));
+    const sunHalo = ctx.createRadialGradient(vpX, sunY, sunR * 0.2, vpX, sunY, rw * 0.45);
+    sunHalo.addColorStop(0, 'rgba(255, 226, 150, 0.82)');
+    sunHalo.addColorStop(0.14, 'rgba(244, 158, 58, 0.48)');
+    sunHalo.addColorStop(0.42, 'rgba(214, 84, 38, 0.2)');
+    sunHalo.addColorStop(1, 'rgba(9, 10, 13, 0)');
+    ctx.fillStyle = sunHalo;
     ctx.fillRect(0, 0, rw, horizonY);
+
+    // Crisp setting sun disc resting on the horizon valley
+    const sunDiscGrad = ctx.createLinearGradient(0, sunY - sunR, 0, horizonY);
+    sunDiscGrad.addColorStop(0, '#fff2c2');
+    sunDiscGrad.addColorStop(0.55, '#f6a83b');
+    sunDiscGrad.addColorStop(1, '#e8662c');
+    ctx.fillStyle = sunDiscGrad;
+    ctx.beginPath();
+    ctx.arc(vpX, sunY, sunR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle warm sunset cloud streaks
+    ctx.fillStyle = 'rgba(255, 198, 130, 0.09)';
+    ctx.fillRect(rw * 0.12, horizonY * 0.58, rw * 0.24, 2);
+    ctx.fillRect(rw * 0.64, horizonY * 0.52, rw * 0.22, 2);
+
+    // 1b. Layered Himalayan Mountain Silhouettes flanking the highway valley
+    const farGrad = ctx.createLinearGradient(0, horizonY - 120, 0, horizonY);
+    farGrad.addColorStop(0, '#4f2726');
+    farGrad.addColorStop(1, '#2c171b');
+    drawMountainRidge(ctx, vpX, horizonY, {
+      parallax: 0.25,
+      maxH: Math.min(125, horizonY * 0.56),
+      valleyDip: 0.09,
+      seed: 1.4,
+      fillStyle: farGrad,
+      rimColor: 'rgba(246, 168, 59, 0.22)'
+    });
+
+    const midGrad = ctx.createLinearGradient(0, horizonY - 90, 0, horizonY);
+    midGrad.addColorStop(0, '#2a1618');
+    midGrad.addColorStop(1, '#151015');
+    drawMountainRidge(ctx, vpX, horizonY, {
+      parallax: 0.5,
+      maxH: Math.min(92, horizonY * 0.42),
+      valleyDip: 0.16,
+      seed: 3.7,
+      fillStyle: midGrad,
+      rimColor: 'rgba(232, 122, 53, 0.26)'
+    });
+
+    drawMountainRidge(ctx, vpX, horizonY, {
+      parallax: 0.85,
+      maxH: Math.min(62, horizonY * 0.28),
+      valleyDip: 0.26,
+      seed: 6.1,
+      fillStyle: '#0c0d12',
+      rimColor: 'rgba(232, 168, 56, 0.18)'
+    });
 
     // 2. Ground terrain plane strictly BELOW horizonY
     const groundGrad = ctx.createLinearGradient(0, horizonY, 0, rh);
-    groundGrad.addColorStop(0, '#1a110d');
-    groundGrad.addColorStop(0.16, '#0d0e13');
+    groundGrad.addColorStop(0, '#21130e');
+    groundGrad.addColorStop(0.18, '#0d0e13');
     groundGrad.addColorStop(1, '#08090c');
     ctx.fillStyle = groundGrad;
     ctx.fillRect(0, horizonY, rw, rh - horizonY);
 
-    // Crisp vanishing horizon line separating sky and road world
+    // Crisp vanishing horizon line separating sunset valley and road world
     const hlGrad = ctx.createLinearGradient(0, horizonY, rw, horizonY);
-    hlGrad.addColorStop(0, 'rgba(232, 122, 53, 0.08)');
-    hlGrad.addColorStop(0.35, 'rgba(232, 122, 53, 0.72)');
-    hlGrad.addColorStop(0.5, 'rgba(243, 239, 230, 0.92)');
-    hlGrad.addColorStop(0.65, 'rgba(232, 122, 53, 0.72)');
-    hlGrad.addColorStop(1, 'rgba(232, 122, 53, 0.08)');
+    hlGrad.addColorStop(0, 'rgba(232, 122, 53, 0.12)');
+    hlGrad.addColorStop(0.35, 'rgba(246, 168, 59, 0.78)');
+    hlGrad.addColorStop(0.5, 'rgba(255, 240, 198, 0.96)');
+    hlGrad.addColorStop(0.65, 'rgba(246, 168, 59, 0.78)');
+    hlGrad.addColorStop(1, 'rgba(232, 122, 53, 0.12)');
     ctx.fillStyle = hlGrad;
     ctx.fillRect(0, horizonY - 1, rw, 1.5);
 
@@ -318,8 +422,8 @@
     const farRight = projectRoad(ROAD_HALF_W, 0, FAR_Z, vpX, horizonY, focal, camH);
 
     const asphaltGrad = ctx.createLinearGradient(0, horizonY, 0, rh);
-    asphaltGrad.addColorStop(0, '#2c1910');
-    asphaltGrad.addColorStop(0.14, '#161820');
+    asphaltGrad.addColorStop(0, '#3a1d12');
+    asphaltGrad.addColorStop(0.18, '#171820');
     asphaltGrad.addColorStop(0.65, '#101218');
     asphaltGrad.addColorStop(1, '#0b0c10');
 
@@ -330,6 +434,14 @@
     ctx.lineTo(nearLeft.x, nearLeft.y);
     ctx.closePath();
     ctx.fillStyle = asphaltGrad;
+    ctx.fill();
+
+    // Warm golden sunset sheen reflecting down the center of the highway
+    const sheenGrad = ctx.createLinearGradient(0, horizonY, 0, rh);
+    sheenGrad.addColorStop(0, 'rgba(246, 168, 59, 0.24)');
+    sheenGrad.addColorStop(0.35, 'rgba(232, 122, 53, 0.08)');
+    sheenGrad.addColorStop(1, 'rgba(232, 122, 53, 0)');
+    ctx.fillStyle = sheenGrad;
     ctx.fill();
 
     // 5. True 3D Foreshortened Alternating Curb Stripes + Centerline Dashes
@@ -437,8 +549,12 @@
       const stop = ROAD_STOPS[i];
       const el = roadCardEls[i];
 
-      const stopWorldZ = FIRST_STOP_Z + i * STOP_SPACING;
-      const wz = stopWorldZ - roadPos;
+      // Infinite seamless modulo wrapping around the highway loop
+      const rawDiff = i * STOP_SPACING - roadPos;
+      let relStop = ((rawDiff % LOOP_LEN) + LOOP_LEN) % LOOP_LEN;
+      if (relStop > LOOP_LEN - 1.85) relStop -= LOOP_LEN;
+      const wz = FIRST_STOP_Z + relStop;
+
       const distFromIdeal = Math.abs(wz - FIRST_STOP_Z);
       if (distFromIdeal < minDist) {
         minDist = distFromIdeal;
@@ -478,7 +594,7 @@
       el.style.zIndex = String(Math.round(5000 - wz * 100));
     }
 
-    roadKmEl.textContent = `KM 0${closestIdx + 1} / 0${ROAD_STOPS.length}`;
+    roadKmEl.textContent = `∞ • STOP 0${closestIdx + 1} / 0${ROAD_STOPS.length}`;
     for (let i = 0; i < mileBtns.length; i++) {
       mileBtns[i].classList.toggle('active', i === closestIdx);
     }
