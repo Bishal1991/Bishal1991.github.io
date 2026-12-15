@@ -1,524 +1,448 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="sharp">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bishal Khatri — Software Engineer | .NET & Flutter</title>
-  <meta name="description" content="Bishal Khatri — Software Engineer crafting cross-platform Flutter apps and scalable .NET backends. Interactive Tokyo Night 3D portfolio." />
-  <meta name="theme-color" content="#0d0f18" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <title>Bishal Khatri — Software Engineer (.NET &amp; Flutter)</title>
+  <meta name="description" content="Bishal Khatri — Software Engineer building .NET backends and Flutter applications. Interactive 3D Horizon Road portfolio with live GitHub Photo Tunnel." />
+  <meta name="theme-color" content="#090a0d" />
+  <meta property="og:title" content="Bishal Khatri — Software Engineer" />
+  <meta property="og:description" content="Interactive 3D Horizon Road portfolio and live GitHub Photo Tunnel by Bishal Khatri (.NET & Flutter)." />
+  <meta property="og:type" content="website" />
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Full-Viewport Interactive 3D Morphing Particle & Matrix Canvas -->
-  <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+  <a href="#road-stage" class="skip-link">Skip to horizon road</a>
 
-  <!-- Subtle Ambient Vignette & Noise Overlay -->
-  <div class="ambient-glow" aria-hidden="true"></div>
+  <!-- Top Minimal Navigation Bar -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand-mark" id="brand-home" aria-label="Return to horizon road start">
+        <span class="brand-badge">BK</span>
+        <span class="brand-text">Bishal Khatri</span>
+        <span class="brand-role">/ .NET &amp; Flutter</span>
+      </button>
 
-  <!-- Custom Magnetic Neon Cursor (Desktop Only) -->
-  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
-
-  <!-- Scroll Progress Neon Rail -->
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-
-  <!-- Floating Glass Navigation -->
-  <header class="navbar" id="navbar">
-    <div class="nav-inner">
-      <a href="#hero" class="nav-logo magnetic" data-magnetic="0.25">
-        <span class="logo-bracket">&lt;</span>BK<span class="logo-slash">/</span><span class="logo-bracket">&gt;</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#about" class="nav-link" data-section="about">About</a>
-        <a href="#skills" class="nav-link" data-section="skills">Skills</a>
-        <a href="#projects" class="nav-link" data-section="projects">Projects</a>
-        <a href="#terminal" class="nav-link" data-section="terminal">Terminal</a>
-        <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+      <nav class="top-nav" aria-label="Road chapters">
+        <button type="button" class="top-nav-btn" data-open="about">About</button>
+        <button type="button" class="top-nav-btn is-accent" data-open="projects">Projects</button>
+        <button type="button" class="top-nav-btn" data-open="skills">Skills</button>
+        <button type="button" class="top-nav-btn" data-open="architecture">Architecture</button>
+        <button type="button" class="top-nav-btn" data-open="journey">Journey</button>
+        <button type="button" class="top-nav-btn" data-open="contact">Contact</button>
       </nav>
 
-      <div class="nav-actions">
-        <a href="#terminal" class="btn-terminal-chip magnetic" data-magnetic="0.2" title="Jump to interactive terminal">
-          <span class="pulse-dot"></span>
-          <span>&gt;_ cli</span>
-        </a>
-        <button class="nav-menu-btn" id="nav-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
-          <span></span><span></span>
+      <div class="header-right">
+        <button type="button" class="btn-drop-toggle" id="btn-drop-toggle" title="Toggle camera elevation">
+          <span>Camera Angle</span>
+        </button>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open chapters menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <span></span>
+          <span></span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Drawer -->
-    <div class="mobile-menu" id="mobile-menu">
-      <a href="#about" class="mobile-link">About</a>
-      <a href="#skills" class="mobile-link">Skills</a>
-      <a href="#projects" class="mobile-link">Projects</a>
-      <a href="#terminal" class="mobile-link">Terminal</a>
-      <a href="#contact" class="mobile-link">Contact</a>
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <button type="button" class="mobile-drawer-btn" data-open="about">01 / About</button>
+      <button type="button" class="mobile-drawer-btn" data-open="projects">02 / Projects (Photo Tunnel)</button>
+      <button type="button" class="mobile-drawer-btn" data-open="skills">03 / Skills</button>
+      <button type="button" class="mobile-drawer-btn" data-open="architecture">04 / Architecture</button>
+      <button type="button" class="mobile-drawer-btn" data-open="journey">05 / Journey</button>
+      <button type="button" class="mobile-drawer-btn" data-open="contact">06 / Contact</button>
     </div>
   </header>
 
-  <!-- Interactive 3D Canvas Morph HUD (Bottom Right) -->
-  <aside class="morph-hud" aria-label="3D Particle Controls">
-    <div class="hud-label">3D FIELD</div>
-    <div class="hud-buttons" id="hud-buttons">
-      <button class="hud-btn active" data-shape="torus" title="3D Torus Knot">Torus</button>
-      <button class="hud-btn" data-shape="helix" title="3D Double Helix">Helix</button>
-      <button class="hud-btn" data-shape="atom" title="3D Quantum Atom">Atom</button>
-      <button class="hud-btn" data-shape="wave" title="3D Cyber Wave">Wave</button>
-      <button class="hud-btn" data-shape="galaxy" title="3D Spiral Galaxy">Galaxy</button>
-      <button class="hud-btn hud-btn-accent" id="btn-matrix-toggle" title="Toggle Neon Matrix Mode">Matrix</button>
+  <!-- ======================================================================
+       MAIN STAGE: FLAT-DROPPED 3D HORIZON ROAD ("THE PAGE DROPS FLAT")
+       ====================================================================== -->
+  <main id="road-stage" class="road-stage is-dropping" tabindex="-1">
+    <!-- Atmospheric Horizon Sky & Vanishing Line -->
+    <div class="horizon-sky" aria-hidden="true">
+      <div class="horizon-glow"></div>
+      <div class="horizon-line"></div>
+      <div class="horizon-title-wrap">
+        <p class="horizon-kicker">BISHAL KHATRI // SOFTWARE ENGINEER</p>
+        <h1 class="horizon-title">DRIVE THE ROAD</h1>
+      </div>
     </div>
-  </aside>
 
-  <!-- Main Content -->
-  <main>
-    <!-- HERO SECTION -->
-    <section id="hero" class="section hero-section" data-shape="torus">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <div class="status-pill reveal">
-            <span class="pulse-dot"></span>
-            <span>Software Engineer • Learning .NET &amp; Flutter</span>
-          </div>
+    <!-- 3D Perspective Road Canvas (True Vanishing-Point Horizon Convergence) -->
+    <canvas id="road-canvas" class="road-canvas" aria-hidden="true"></canvas>
 
-          <h1 class="hero-title reveal">
-            <span class="greeting">Hi, I'm</span>
-            <span class="name-gradient scramble-text" data-text="Bishal Khatri">Bishal Khatri</span>
-          </h1>
+    <!-- Vertical Hovering Roadside Hero Cards (3D-Projected to Match Road Vanishing Point) -->
+    <div class="road-cards-stage" id="road-cards-layer"></div>
 
-          <div class="hero-typewriter reveal">
-            <span class="prompt-chevron">&gt;</span>
-            <span id="typewriter-text" class="typewriter-text"></span>
-            <span class="typewriter-cursor">|</span>
-          </div>
+    <!-- Bottom Road HUD: Milepost Scrubber & Controls -->
+    <div class="road-hud">
+      <div class="road-hud-left">
+        <span class="hud-telemetry" id="road-km">KM 01 / 06</span>
+        <span class="hud-hint">Scroll or drag to drive forward • Click any roadside card to enter</span>
+      </div>
 
-          <p class="hero-description reveal">
-            I engineer clean, scalable software and craft fluid cross-platform experiences.
-            Currently diving deep into <strong>.NET (C#)</strong> backends and <strong>Flutter (Dart)</strong> mobile apps.
+      <div class="milepost-bar" id="milepost-bar" role="group" aria-label="Jump to roadside stop">
+        <button type="button" class="mile-btn active" data-stop="0" title="01 About">01</button>
+        <button type="button" class="mile-btn" data-stop="1" title="02 Projects">02</button>
+        <button type="button" class="mile-btn" data-stop="2" title="03 Skills">03</button>
+        <button type="button" class="mile-btn" data-stop="3" title="04 Architecture">04</button>
+        <button type="button" class="mile-btn" data-stop="4" title="05 Journey">05</button>
+        <button type="button" class="mile-btn" data-stop="5" title="06 Contact">06</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       DEDICATED CHAPTER OVERLAYS (Opened when clicking any roadside hero card)
+       ====================================================================== -->
+
+  <!-- CHAPTER 01: ABOUT (Editorial Dossier + Live C#/Flutter App Frame) -->
+  <section class="chapter-overlay" id="chapter-about" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="about-heading">
+    <div class="chapter-bar">
+      <button type="button" class="btn-back-road" data-close-chapter>← Back to Road</button>
+      <span class="chapter-crumb">STOP 01 // ABOUT THE ENGINEER</span>
+      <button type="button" class="btn-next-stop" data-open="projects">Next: Projects →</button>
+    </div>
+
+    <div class="chapter-scroll">
+      <div class="wrap about-grid">
+        <div class="about-copy">
+          <p class="eyebrow">01 / Identity</p>
+          <h2 id="about-heading" class="chapter-h2">Bishal Khatri — Software engineer building with .NET and Flutter.</h2>
+          <p class="chapter-lead">
+            I focus on shipping cross-platform mobile and web products in <strong>Flutter &amp; Dart</strong> backed by clean, strongly-typed <strong>ASP.NET Core (C#)</strong> services.
+          </p>
+          <p class="chapter-body">
+            From early desktop utilities in C++ and WinForms to full-featured Flutter PWAs like <strong>CEE Prep Nepal</strong>, <strong>Adhyaan</strong>, and <strong>Newzen</strong>, I enjoy owning the full path from database schema to smooth UI motion.
           </p>
 
-          <div class="hero-cta reveal">
-            <a href="#projects" class="btn btn-primary magnetic" data-magnetic="0.22">
-              <span>Explore Work</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-            <a href="#terminal" class="btn btn-ghost magnetic" data-magnetic="0.22">
-              <span>&gt;_ Launch Terminal</span>
-            </a>
-            <a href="https://www.linkedin.com/in/bishal-khatri-641a9a306" target="_blank" rel="noopener noreferrer" class="btn btn-icon magnetic" data-magnetic="0.3" aria-label="LinkedIn Profile">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
-            </a>
-            <a href="https://github.com/Bishal1991" target="_blank" rel="noopener noreferrer" class="btn btn-icon magnetic" data-magnetic="0.3" aria-label="GitHub Profile">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-            </a>
-          </div>
+          <dl class="dossier-stats">
+            <div>
+              <dt>Public Repos</dt>
+              <dd id="about-repo-count">19</dd>
+            </div>
+            <div>
+              <dt>Core Focus</dt>
+              <dd>.NET &amp; Flutter</dd>
+            </div>
+            <div>
+              <dt>Flagship Builds</dt>
+              <dd>CEE • Adhyaan • Newzen</dd>
+            </div>
+          </dl>
 
-          <p class="interaction-hint reveal">
-            <span class="hint-key">CLICK</span> anywhere for a neon shockwave • <span class="hint-key">SCROLL</span> to morph the 3D universe
-          </p>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" data-open="projects">Enter Projects Tunnel</button>
+            <a href="https://github.com/Bishal1991" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View GitHub Profile ↗</a>
+          </div>
         </div>
 
-        <!-- Floating 3D Glass Code Prism -->
-        <div class="hero-visual reveal">
-          <div class="code-prism tilt-card" data-tilt-max="12">
-            <div class="prism-header">
-              <div class="window-dots">
-                <span class="dot red"></span>
-                <span class="dot yellow"></span>
-                <span class="dot green"></span>
-              </div>
-              <span class="prism-filename">bishal_khatri.dart</span>
-              <span class="prism-badge">LIVE</span>
+        <!-- Live Dual-Tab Software Preview Frame -->
+        <div class="app-frame">
+          <div class="app-frame-bar">
+            <div class="frame-tabs" role="tablist" aria-label="Code preview">
+              <button type="button" class="frame-tab active" data-pane="api" role="tab" aria-selected="true">ProjectsController.cs</button>
+              <button type="button" class="frame-tab" data-pane="flutter" role="tab" aria-selected="false">cee_radar.dart</button>
             </div>
-            <pre class="prism-code"><code><span class="tok-kw">class</span> <span class="tok-cls">BishalKhatri</span> {
-  <span class="tok-kw">final</span> <span class="tok-type">String</span> role = <span class="tok-str">"Software Engineer"</span>;
-  <span class="tok-kw">final</span> <span class="tok-type">List</span>&lt;<span class="tok-type">String</span>&gt; stack = [
-    <span class="tok-str">".NET"</span>, <span class="tok-str">"C#"</span>, <span class="tok-str">"Flutter"</span>, <span class="tok-str">"Dart"</span>
-  ];
+            <span class="frame-status">HTTP 200 • 12ms</span>
+          </div>
 
-  <span class="tok-kw">final</span> <span class="tok-type">Map</span>&lt;<span class="tok-type">String</span>, <span class="tok-type">bool</span>&gt; traits = {
-    <span class="tok-str">"cleanArchitecture"</span>: <span class="tok-bool">true</span>,
-    <span class="tok-str">"fastLearner"</span>:       <span class="tok-bool">true</span>,
-    <span class="tok-str">"openToCollaborate"</span>: <span class="tok-bool">true</span>,
-  };
+          <div class="app-frame-body">
+            <pre class="code-pane active" data-pane="api"><code><span class="c-muted">// ASP.NET Core Minimal Endpoint</span>
+<span class="c-kw">app</span>.<span class="c-fn">MapGet</span>(<span class="c-str">"/api/v1/projects"</span>, <span class="c-kw">async</span> (IRepoCatalog catalog) =&gt;
+{
+    <span class="c-kw">var</span> repos = <span class="c-kw">await</span> catalog.<span class="c-fn">GetPublicAsync</span>(<span class="c-str">"Bishal1991"</span>);
+    <span class="c-kw">return</span> Results.<span class="c-fn">Ok</span>(<span class="c-kw">new</span> {
+        engineer = <span class="c-str">"Bishal Khatri"</span>,
+        featured = <span class="c-kw">new</span>[] { <span class="c-str">"CEE"</span>, <span class="c-str">"Adhyaan"</span>, <span class="c-str">"Newzen"</span> },
+        total    = repos.Count,
+        items    = repos
+    });
+});</code></pre>
 
-  <span class="tok-type">Future</span>&lt;<span class="tok-type">void</span>&gt; <span class="tok-fn">buildTheFuture</span>() <span class="tok-kw">async</span> {
-    <span class="tok-kw">await</span> <span class="tok-fn">shipAwesomeSoftware</span>();
+            <pre class="code-pane" data-pane="flutter"><code><span class="c-muted">// Flutter Web PWA Repository Client</span>
+<span class="c-kw">final class</span> <span class="c-type">StudyRadarClient</span> {
+  <span class="c-kw">Future</span>&lt;<span class="c-type">List</span>&lt;<span class="c-type">TopicYield</span>&gt;&gt; <span class="c-fn">loadHighYield</span>() <span class="c-kw">async</span> {
+    <span class="c-kw">final</span> res = <span class="c-kw">await</span> http.<span class="c-fn">get</span>(Uri.<span class="c-fn">parse</span>(<span class="c-str">'/api/v1/cee/yield'</span>));
+    <span class="c-kw">final</span> body = jsonDecode(res.body) <span class="c-kw">as</span> <span class="c-type">Map</span>&lt;<span class="c-type">String</span>, <span class="c-type">dynamic</span>&gt;;
+    <span class="c-kw">return</span> (body[<span class="c-str">'topics'</span>] <span class="c-kw">as</span> <span class="c-type">List</span>)
+        .<span class="c-fn">map</span>(<span class="c-type">TopicYield</span>.fromJson)
+        .<span class="c-fn">toList</span>(growable: <span class="c-kw">false</span>);
   }
 }</code></pre>
-            <div class="prism-footer">
-              <span class="metric"><span class="metric-dot blue"></span> .NET Core</span>
-              <span class="metric"><span class="metric-dot purple"></span> Flutter UI</span>
-              <span class="metric"><span class="metric-dot cyan"></span> 60 FPS</span>
-            </div>
+          </div>
+
+          <div class="app-frame-foot">
+            <span><span class="diff-add">+32</span> <span class="diff-del">-4</span></span>
+            <span>main • Bishal1991</span>
           </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <a href="#about" class="scroll-cue" aria-label="Scroll to About">
-        <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
-        <span class="scroll-label">SCROLL</span>
-      </a>
-    </section>
-
-    <!-- ABOUT SECTION -->
-    <section id="about" class="section" data-shape="helix">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="section-tag">01 // IDENTITY</span>
-          <h2 class="section-title scramble-text" data-text="Engineering With Precision">Engineering With Precision</h2>
-          <p class="section-subtitle">Merging rock-solid backend architecture with expressive, fluid user interfaces.</p>
+  <!-- CHAPTER 02: PROJECTS — SINGLE-MODE 3D PHOTO TUNNEL (Live GitHub Public Repos) -->
+  <section class="chapter-overlay chapter-tunnel" id="chapter-projects" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="projects-heading">
+    <div class="chapter-bar">
+      <button type="button" class="btn-back-road" data-close-chapter>← Back to Road</button>
+      <span class="chapter-crumb" id="projects-heading">STOP 02 // PROJECTS PHOTO TUNNEL</span>
+      <div class="tunnel-bar-controls">
+        <div class="filter-pills" id="tunnel-filters" role="group" aria-label="Filter projects">
+          <button type="button" class="pill-btn active" data-filter="all">All</button>
+          <button type="button" class="pill-btn" data-filter="featured">Featured</button>
+          <button type="button" class="pill-btn" data-filter="dotnet">C# / .NET</button>
+          <button type="button" class="pill-btn" data-filter="flutter">Flutter / Dart</button>
+          <button type="button" class="pill-btn" data-filter="other">Web &amp; C++</button>
         </div>
-
-        <div class="bento-grid">
-          <article class="bento-card bento-large tilt-card reveal">
-            <div class="card-glow"></div>
-            <div class="card-icon blue">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            </div>
-            <h3>Who I Am</h3>
-            <p>
-              I'm <strong>Bishal Khatri</strong>, a Software Engineer driven by curiosity and craftsmanship.
-              I love turning complex problems into clean, maintainable software — whether it's structuring
-              scalable APIs in <strong>.NET &amp; C#</strong> or building silky-smooth mobile apps in <strong>Flutter &amp; Dart</strong>.
-            </p>
-            <div class="pill-row">
-              <span class="chip">Clean Architecture</span>
-              <span class="chip">Cross-Platform</span>
-              <span class="chip">API Design</span>
-              <span class="chip">Problem Solver</span>
-            </div>
-          </article>
-
-          <article class="bento-card tilt-card reveal">
-            <div class="card-glow"></div>
-            <div class="card-icon purple">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            </div>
-            <h3>Currently Mastering</h3>
-            <p>Deepening my full-stack &amp; mobile engineering foundation every single day.</p>
-            <div class="learning-tracks">
-              <div class="track">
-                <div class="track-top">
-                  <span>.NET &amp; C#</span>
-                  <span class="track-badge">Backend &amp; APIs</span>
-                </div>
-                <div class="neon-bar"><div class="neon-bar-fill purple-fill" data-width="82%"></div></div>
-              </div>
-              <div class="track">
-                <div class="track-top">
-                  <span>Flutter &amp; Dart</span>
-                  <span class="track-badge">Mobile &amp; UI</span>
-                </div>
-                <div class="neon-bar"><div class="neon-bar-fill blue-fill" data-width="86%"></div></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="bento-card tilt-card reveal">
-            <div class="card-glow"></div>
-            <div class="card-icon cyan">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            </div>
-            <h3>Core Philosophy</h3>
-            <ul class="philosophy-list">
-              <li><span class="bullet-dot"></span>Write code humans enjoy reading</li>
-              <li><span class="bullet-dot"></span>Ship fast, iterate with discipline</li>
-              <li><span class="bullet-dot"></span>Obsess over performance &amp; UX details</li>
-            </ul>
-          </article>
-
-          <article class="bento-card bento-wide tilt-card reveal">
-            <div class="card-glow"></div>
-            <div class="stats-row">
-              <div class="stat-item">
-                <span class="stat-num" data-count="2">0</span><span class="stat-plus">+</span>
-                <span class="stat-label">Core Ecosystems (.NET &amp; Flutter)</span>
-              </div>
-              <div class="stat-divider"></div>
-              <div class="stat-item">
-                <span class="stat-num" data-count="100">0</span><span class="stat-plus">%</span>
-                <span class="stat-label">Commitment to Clean Code</span>
-              </div>
-              <div class="stat-divider"></div>
-              <div class="stat-item">
-                <span class="stat-num" data-count="60">0</span><span class="stat-plus">fps</span>
-                <span class="stat-label">UI &amp; Motion Obsession</span>
-              </div>
-            </div>
-          </article>
+        <div class="transport-group">
+          <button type="button" class="ctrl-btn" id="tunnel-prev" aria-label="Previous project">←</button>
+          <button type="button" class="ctrl-btn" id="tunnel-pause" aria-pressed="false">Pause</button>
+          <button type="button" class="ctrl-btn" id="tunnel-next" aria-label="Next project">→</button>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- SKILLS SECTION -->
-    <section id="skills" class="section" data-shape="atom">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="section-tag">02 // ARSENAL</span>
-          <h2 class="section-title scramble-text" data-text="Tech Stack &amp; Capabilities">Tech Stack &amp; Capabilities</h2>
-          <p class="section-subtitle">Tools and frameworks powering my mobile and backend builds.</p>
+    <div class="tunnel-viewport" id="tunnel-viewport">
+      <canvas id="tunnel-canvas" class="tunnel-canvas" aria-hidden="true"></canvas>
+      <div class="tunnel-world" id="tunnel-world"></div>
+
+      <!-- Tunnel Live HUD -->
+      <div class="tunnel-hud-top">
+        <span class="hud-chip" id="tunnel-sync-status">GITHUB LIVE // SYNCING...</span>
+        <span class="hud-chip" id="tunnel-counter">01 / 19</span>
+      </div>
+
+      <div class="tunnel-hud-bottom">
+        <div class="tunnel-focus-readout" id="tunnel-focus-readout">
+          <span class="focus-name" id="focus-name">CEE Prep Nepal</span>
+          <span class="focus-action" id="focus-action">Public repo — click frame to open GitHub ↗</span>
+        </div>
+        <span class="hud-chip tunnel-hint">Scroll or drag to fly through tunnel • Public cards open GitHub</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 03: SKILLS — PROOF-MAPPED DEVICON TECH MATRIX -->
+  <section class="chapter-overlay" id="chapter-skills" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="skills-heading">
+    <div class="chapter-bar">
+      <button type="button" class="btn-back-road" data-close-chapter>← Back to Road</button>
+      <span class="chapter-crumb">STOP 03 // TECH ARSENAL</span>
+      <button type="button" class="btn-next-stop" data-open="architecture">Next: Architecture →</button>
+    </div>
+
+    <div class="chapter-scroll">
+      <div class="wrap">
+        <div class="chapter-top-block">
+          <p class="eyebrow">03 / Proof-Mapped Skills</p>
+          <h2 id="skills-heading" class="chapter-h2">Select any technology to inspect real GitHub builds.</h2>
         </div>
 
-        <div class="filter-bar reveal" id="skill-filters" role="tablist" aria-label="Filter skills">
-          <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
-          <button class="filter-btn" data-filter="dotnet" role="tab" aria-selected="false">.NET Ecosystem</button>
-          <button class="filter-btn" data-filter="flutter" role="tab" aria-selected="false">Flutter &amp; Mobile</button>
-          <button class="filter-btn" data-filter="tools" role="tab" aria-selected="false">Tools &amp; Workflow</button>
-        </div>
+        <div class="skills-split">
+          <div class="skills-matrix" id="skills-matrix" role="listbox" aria-label="Technologies"></div>
 
-        <div class="skills-grid" id="skills-grid">
-          <div class="skill-card tilt-card reveal" data-cat="dotnet">
-            <div class="card-glow"></div>
-            <div class="skill-head">
-              <span class="skill-badge dotnet">.NET</span>
-              <span class="skill-tag">Backend</span>
-            </div>
-            <h3>.NET / ASP.NET Core</h3>
-            <p>Building structured RESTful APIs, dependency injection, and scalable server-side logic.</p>
-            <div class="neon-bar"><div class="neon-bar-fill purple-fill" data-width="82%"></div></div>
-          </div>
-
-          <div class="skill-card tilt-card reveal" data-cat="dotnet">
-            <div class="card-glow"></div>
-            <div class="skill-head">
-              <span class="skill-badge csharp">C#</span>
-              <span class="skill-tag">Language</span>
-            </div>
-            <h3>C# &amp; OOP</h3>
-            <p>Strongly-typed object-oriented programming, LINQ, async/await patterns, and SOLID principles.</p>
-            <div class="neon-bar"><div class="neon-bar-fill purple-fill" data-width="84%"></div></div>
-          </div>
-
-          <div class="skill-card tilt-card reveal" data-cat="flutter">
-            <div class="card-glow"></div>
-            <div class="skill-head">
-              <span class="skill-badge flutter">FL</span>
-              <span class="skill-tag">Mobile</span>
-            </div>
-            <h3>Flutter</h3>
-            <p>Crafting expressive cross-platform Android, iOS, and Web apps with custom widgets and smooth animations.</p>
-            <div class="neon-bar"><div class="neon-bar-fill blue-fill" data-width="86%"></div></div>
-          </div>
-
-          <div class="skill-card tilt-card reveal" data-cat="flutter">
-            <div class="card-glow"></div>
-            <div class="skill-head">
-              <span class="skill-badge dart">DA</span>
-              <span class="skill-tag">Language</span>
-            </div>
-            <h3>Dart</h3>
-            <p>Null-safe reactive programming, Streams, Futures, and clean state management.</p>
-            <div class="neon-bar"><div class="neon-bar-fill blue-fill" data-width="85%"></div></div>
-          </div>
-
-          <div class="skill-card tilt-card reveal" data-cat="dotnet">
-            <div class="card-glow"></div>
-            <div class="skill-head">
-              <span class="skill-badge api">API</span>
-              <span class="skill-tag">Architecture</span>
-            </div>
-            <h3>REST APIs &amp; Databases</h3>
-            <p>Designing clean endpoints, JSON contracts, authentication flows, and relational data models.</p>
-            <div class="neon-bar"><div class="neon-bar-fill cyan-fill" data-width="80%"></div></div>
-          </div>
-
-          <div class="skill-card tilt-card reveal" data-cat="tools">
-            <div class="card-glow"></div>
-            <div class="skill-head">
-              <span class="skill-badge git">GIT</span>
-              <span class="skill-tag">Workflow</span>
-            </div>
-            <h3>Git, GitHub &amp; Tooling</h3>
-            <p>Branching strategies, pull requests, VS Code &amp; Visual Studio debugging, and automated workflows.</p>
-            <div class="neon-bar"><div class="neon-bar-fill cyan-fill" data-width="88%"></div></div>
+          <div class="skill-proof-panel" id="skill-proof-panel">
+            <p class="eyebrow" id="proof-kicker">SELECTED STACK</p>
+            <h3 class="proof-title" id="proof-title">.NET &amp; C#</h3>
+            <p class="proof-desc" id="proof-desc">Backend REST APIs, Desktop WinForms, and structured object-oriented systems.</p>
+            <div class="proof-repos-label">Public repositories using this stack</div>
+            <div class="proof-repos-list" id="proof-repos-list"></div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- PROJECTS SECTION -->
-    <section id="projects" class="section" data-shape="wave">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="section-tag">03 // BUILDS</span>
-          <h2 class="section-title scramble-text" data-text="Featured Work">Featured Work</h2>
-          <p class="section-subtitle">Selected software engineering projects across Flutter, .NET, and interactive web.</p>
+  <!-- CHAPTER 04: ARCHITECTURE — LIVE REQUEST-FLOW SIMULATOR -->
+  <section class="chapter-overlay" id="chapter-architecture" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="arch-heading">
+    <div class="chapter-bar">
+      <button type="button" class="btn-back-road" data-close-chapter>← Back to Road</button>
+      <span class="chapter-crumb">STOP 04 // SYSTEM ARCHITECTURE</span>
+      <button type="button" class="btn-next-stop" data-open="journey">Next: Journey →</button>
+    </div>
+
+    <div class="chapter-scroll">
+      <div class="wrap">
+        <div class="chapter-top-block">
+          <p class="eyebrow">04 / Interactive Request Simulator</p>
+          <h2 id="arch-heading" class="chapter-h2">Trigger a live route to trace Flutter → .NET API → Data lanes.</h2>
         </div>
 
-        <div class="projects-grid">
-          <article class="project-card tilt-card reveal">
-            <div class="card-glow"></div>
-            <div class="project-banner banner-flutter">
-              <div class="banner-grid"></div>
-              <div class="banner-orb orb-1"></div>
-              <span class="project-pill">Flutter + Backend</span>
-            </div>
-            <div class="project-body">
-              <h3>Newzen Mitjyu (project-c)</h3>
-              <p>
-                A full-stack cross-platform Flutter application paired with a dedicated backend service,
-                focused on responsive UI architecture and seamless multi-platform experience.
-              </p>
-              <div class="pill-row">
-                <span class="chip">Flutter</span>
-                <span class="chip">Dart</span>
-                <span class="chip">Backend API</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/Bishal1991/project-c" target="_blank" rel="noopener noreferrer" class="project-link">
-                  View on GitHub
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                </a>
-              </div>
-            </div>
-          </article>
+        <div class="sim-controls" id="sim-controls">
+          <button type="button" class="sim-btn active" data-route="cee">GET /api/cee/predict</button>
+          <button type="button" class="sim-btn" data-route="auth">POST /api/auth/login</button>
+          <button type="button" class="sim-btn" data-route="books">GET /api/author-books</button>
+        </div>
 
-          <article class="project-card tilt-card reveal">
-            <div class="card-glow"></div>
-            <div class="project-banner banner-dotnet">
-              <div class="banner-grid"></div>
-              <div class="banner-orb orb-2"></div>
-              <span class="project-pill">.NET Learning Lab</span>
-            </div>
-            <div class="project-body">
-              <h3>.NET Clean API Architecture</h3>
-              <p>
-                Exploring modern ASP.NET Core patterns including clean layered architecture,
-                Entity Framework, async services, and strongly-typed REST endpoints.
-              </p>
-              <div class="pill-row">
-                <span class="chip">.NET</span>
-                <span class="chip">C#</span>
-                <span class="chip">REST API</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/Bishal1991" target="_blank" rel="noopener noreferrer" class="project-link">
-                  Explore GitHub
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                </a>
-              </div>
-            </div>
-          </article>
+        <div class="arch-grid">
+          <div class="diagram-panel">
+            <svg class="arch-svg" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive architecture diagram">
+              <path class="arch-line is-active" id="path-in" d="M 164 150 L 296 150" />
+              <path class="arch-line" id="path-lane-1" d="M 436 150 C 482 150, 488 64, 540 64" />
+              <path class="arch-line is-active" id="path-lane-2" d="M 436 150 L 540 150" />
+              <path class="arch-line" id="path-lane-3" d="M 436 150 C 482 150, 488 236, 540 236" />
 
-          <article class="project-card tilt-card reveal">
-            <div class="card-glow"></div>
-            <div class="project-banner banner-cosmos">
-              <div class="banner-grid"></div>
-              <div class="banner-orb orb-3"></div>
-              <span class="project-pill">Interactive 3D</span>
+              <!-- Continuous pulse on input -->
+              <circle r="4" class="arch-pulse">
+                <animateMotion dur="1.8s" repeatCount="indefinite" path="M 164 150 L 296 150" />
+              </circle>
+              <!-- Dynamic route pulse -->
+              <circle r="4.5" class="arch-pulse" id="sim-pulse-lane1" opacity="0.2">
+                <animateMotion dur="2.1s" repeatCount="indefinite" path="M 436 150 C 482 150, 488 64, 540 64" />
+              </circle>
+              <circle r="4.5" class="arch-pulse" id="sim-pulse-lane2" opacity="1">
+                <animateMotion dur="1.9s" repeatCount="indefinite" path="M 436 150 L 540 150" />
+              </circle>
+              <circle r="4.5" class="arch-pulse" id="sim-pulse-lane3" opacity="0.2">
+                <animateMotion dur="2.2s" repeatCount="indefinite" path="M 436 150 C 482 150, 488 236, 540 236" />
+              </circle>
+
+              <g transform="translate(24, 114)">
+                <rect width="140" height="72" rx="6" class="arch-node" />
+                <text x="16" y="31" class="arch-kicker">CLIENT</text>
+                <text x="16" y="52" class="arch-title">Flutter / Dart</text>
+              </g>
+
+              <g transform="translate(296, 108)">
+                <rect width="140" height="84" rx="6" class="arch-node arch-node-core" />
+                <text x="16" y="34" class="arch-kicker accent">PROCESSOR</text>
+                <text x="16" y="56" class="arch-title">.NET Web API</text>
+              </g>
+
+              <g transform="translate(540, 34)" id="node-lane-1">
+                <rect width="156" height="60" rx="6" class="arch-node" />
+                <text x="16" y="25" class="arch-kicker">LANE 01</text>
+                <text x="16" y="45" class="arch-title">JWT &amp; Auth</text>
+              </g>
+
+              <g transform="translate(540, 120)" id="node-lane-2">
+                <rect width="156" height="60" rx="6" class="arch-node arch-node-active" />
+                <text x="16" y="25" class="arch-kicker accent">LANE 02</text>
+                <text x="16" y="45" class="arch-title">Domain Engine</text>
+              </g>
+
+              <g transform="translate(540, 206)" id="node-lane-3">
+                <rect width="156" height="60" rx="6" class="arch-node" />
+                <text x="16" y="25" class="arch-kicker">LANE 03</text>
+                <text x="16" y="45" class="arch-title">SQL Storage</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="sim-inspector">
+            <div class="sim-inspector-head">
+              <span id="sim-route-label">GET /api/cee/predict</span>
+              <span class="sim-latency" id="sim-latency">200 OK • 18ms</span>
             </div>
-            <div class="project-body">
-              <h3>Tokyo Night 3D Portfolio</h3>
-              <p>
-                Zero-dependency 60fps 3D morphing particle engine with gravitational cursor physics,
-                neon shockwaves, magnetic tilt cards, and a live interactive developer terminal.
-              </p>
-              <div class="pill-row">
-                <span class="chip">HTML5 Canvas 3D</span>
-                <span class="chip">Vanilla JS</span>
-                <span class="chip">Tokyo Night</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/Bishal1991/Bishal1991.github.io" target="_blank" rel="noopener noreferrer" class="project-link">
-                  Source Repo
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                </a>
-              </div>
-            </div>
-          </article>
+            <pre class="sim-json" id="sim-json"></pre>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- INTERACTIVE TERMINAL SECTION -->
-    <section id="terminal" class="section" data-shape="galaxy">
-      <div class="container">
-        <div class="section-header reveal">
-          <span class="section-tag">04 // INTERACTIVE SHELL</span>
-          <h2 class="section-title scramble-text" data-text="Talk To My Terminal">Talk To My Terminal</h2>
-          <p class="section-subtitle">Type a command or click a quick chip — even control the 3D background live.</p>
+  <!-- CHAPTER 05: JOURNEY — ENGINEERING EVOLUTION TIMELINE -->
+  <section class="chapter-overlay" id="chapter-journey" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="journey-heading">
+    <div class="chapter-bar">
+      <button type="button" class="btn-back-road" data-close-chapter>← Back to Road</button>
+      <span class="chapter-crumb">STOP 05 // ENGINEERING JOURNEY</span>
+      <button type="button" class="btn-next-stop" data-open="contact">Next: Contact →</button>
+    </div>
+
+    <div class="chapter-scroll">
+      <div class="wrap">
+        <div class="chapter-top-block">
+          <p class="eyebrow">05 / Milestones</p>
+          <h2 id="journey-heading" class="chapter-h2">From C++ foundations to full-stack .NET &amp; Flutter products.</h2>
         </div>
 
-        <div class="terminal-window reveal">
-          <div class="terminal-bar">
-            <div class="window-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <span class="terminal-title">bishal@tokyo-night: ~/portfolio</span>
-            <span class="terminal-hint">Try: help • matrix • morph helix</span>
-          </div>
+        <ol class="timeline-grid">
+          <li class="milestone-card">
+            <span class="milestone-step">PHASE 01</span>
+            <h3>Systems &amp; Desktop Foundations</h3>
+            <p>Built core problem-solving habits through C++ utilities (<code>exp_tracker</code>, <code>SignIn_SignUp_page</code>) and C# Windows Forms applications (<code>Winform_college</code>, <code>DAD_practice</code>, <code>lift_testing</code>).</p>
+            <span class="milestone-stack">C++ • C# • WinForms</span>
+          </li>
 
-          <div class="terminal-output" id="terminal-output" aria-live="polite">
-            <div class="term-line"><span class="term-accent">Welcome to BishalOS v2.6 (Tokyo Night Kernel)</span></div>
-            <div class="term-line">Type <span class="term-cmd">help</span> to see available commands, or click a shortcut below.</div>
-          </div>
+          <li class="milestone-card">
+            <span class="milestone-step">PHASE 02</span>
+            <h3>Backend APIs &amp; Architecture</h3>
+            <p>Shifted into server-side .NET engineering — structuring RESTful services and management systems like <code>AuthorBooksAPI</code> and <code>SMS</code> (Student Management System).</p>
+            <span class="milestone-stack">.NET • ASP.NET Core • SQL</span>
+          </li>
 
-          <div class="terminal-chips" id="terminal-chips">
-            <button type="button" class="term-chip" data-cmd="help">help</button>
-            <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
-            <button type="button" class="term-chip" data-cmd="skills">skills</button>
-            <button type="button" class="term-chip" data-cmd="projects">projects</button>
-            <button type="button" class="term-chip" data-cmd="morph helix">morph helix</button>
-            <button type="button" class="term-chip" data-cmd="matrix">matrix</button>
-            <button type="button" class="term-chip" data-cmd="contact">contact</button>
-            <button type="button" class="term-chip" data-cmd="clear">clear</button>
-          </div>
+          <li class="milestone-card">
+            <span class="milestone-step">PHASE 03</span>
+            <h3>Cross-Platform Flutter Apps</h3>
+            <p>Mastered Dart &amp; Flutter widget architecture across mobile builds (<code>myShop</code>, <code>college_demo_project</code>) leading into full-stack builds like <strong>Newzen</strong>.</p>
+            <span class="milestone-stack">Flutter • Dart • Mobile UI</span>
+          </li>
 
-          <form class="terminal-input-row" id="terminal-form" autocomplete="off">
-            <label for="terminal-input" class="term-prompt">bishal@dev:~$</label>
-            <input type="text" id="terminal-input" class="terminal-input" placeholder="Enter command (e.g. help, skills, matrix)..." spellcheck="false" />
+          <li class="milestone-card is-current">
+            <span class="milestone-step">PHASE 04 // NOW</span>
+            <h3>Flagship Products &amp; Interactive Web</h3>
+            <p>Shipping <strong>CEE Prep Nepal</strong> (Flutter Web PWA with prediction engine &amp; study radar), building <strong>Adhyaan</strong>, and crafting high-craft interactive engineering tools.</p>
+            <span class="milestone-stack">Flutter Web PWA • .NET • Spatial Web</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 06: CONTACT — DIRECT DISPATCH CONSOLE -->
+  <section class="chapter-overlay" id="chapter-contact" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="contact-heading">
+    <div class="chapter-bar">
+      <button type="button" class="btn-back-road" data-close-chapter>← Back to Road</button>
+      <span class="chapter-crumb">STOP 06 // HORIZON FINISH — CONTACT</span>
+      <button type="button" class="btn-next-stop" data-close-chapter>Drive Again ↺</button>
+    </div>
+
+    <div class="chapter-scroll">
+      <div class="wrap contact-grid">
+        <div>
+          <p class="eyebrow">06 / Reach Out</p>
+          <h2 id="contact-heading" class="chapter-h2">Open to software engineering roles and collaboration.</h2>
+          <p class="chapter-lead">
+            Reach out directly if you're building with .NET, Flutter, or want to collaborate on impactful software.
+          </p>
+
+          <div class="action-row">
+            <a href="https://www.linkedin.com/in/bishal-khatri-641a9a306" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Message on LinkedIn ↗
+            </a>
+            <button type="button" class="btn btn-secondary" id="copy-email-btn" data-email="bk9506346@gmail.com">
+              Copy bk9506346@gmail.com
+            </button>
+            <a href="https://github.com/Bishal1991" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              GitHub @Bishal1991 ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Quiet Developer Dispatch Strip -->
+        <div class="dispatch-cli">
+          <div class="dispatch-head">
+            <span>DISPATCH CLI</span>
+            <span>Try: goto projects • goto skills • copy email • road</span>
+          </div>
+          <div class="dispatch-log" id="dispatch-log" aria-live="polite">
+            <div>&gt; Ready. Direct link to Bishal Khatri (Software Engineer).</div>
+          </div>
+          <form class="dispatch-form" id="dispatch-form" autocomplete="off">
+            <label for="dispatch-input" class="dispatch-prompt">bishal@road:~$</label>
+            <input type="text" id="dispatch-input" class="dispatch-input" placeholder="Type command (goto projects, copy email, road)..." spellcheck="false" />
           </form>
         </div>
       </div>
-    </section>
-
-    <!-- CONTACT SECTION -->
-    <section id="contact" class="section contact-section" data-shape="galaxy">
-      <div class="container">
-        <div class="contact-portal tilt-card reveal">
-          <div class="card-glow"></div>
-          <span class="section-tag">05 // CONNECT</span>
-          <h2 class="section-title scramble-text" data-text="Let's Build Something Epic">Let's Build Something Epic</h2>
-          <p class="contact-text">
-            Have an idea, a collaboration opportunity, or just want to talk <strong>.NET</strong> &amp; <strong>Flutter</strong>?
-            My inbox and LinkedIn are always open.
-          </p>
-
-          <div class="contact-actions">
-            <a href="https://www.linkedin.com/in/bishal-khatri-641a9a306" target="_blank" rel="noopener noreferrer" class="btn btn-primary magnetic" data-magnetic="0.22">
-              <span>Connect on LinkedIn</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-            </a>
-            <button type="button" id="copy-email-btn" class="btn btn-ghost magnetic" data-magnetic="0.22" data-email="bk9506346@gmail.com">
-              <span>Copy bk9506346@gmail.com</span>
-            </button>
-            <a href="https://github.com/Bishal1991" target="_blank" rel="noopener noreferrer" class="btn btn-ghost magnetic" data-magnetic="0.22">
-              <span>GitHub @Bishal1991</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p>Designed &amp; engineered with Tokyo Night neon energy for <strong>Bishal Khatri</strong>.</p>
-      <p class="footer-sub">Interactive 3D Canvas • Zero Frameworks • 60fps</p>
     </div>
-  </footer>
+  </section>
 
-  <!-- Toast Notification -->
+  <!-- Quiet Status Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./app.js"></script>

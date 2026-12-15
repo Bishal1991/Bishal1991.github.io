@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bishal Khatri — Interactive 3D Morphing Particle Engine & Portfolio Core
+   Bishal Khatri — Flat-Dropped 3D Horizon Road + Live GitHub Photo Tunnel
    ========================================================================== */
 
 (() => {
@@ -7,769 +7,1381 @@
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ------------------------------------------------------------------------
-     1. 3D MORPHING PARTICLE UNIVERSE + SHOCKWAVES + MATRIX RAIN ENGINE
-     ------------------------------------------------------------------------ */
-  const canvas = document.getElementById('cosmos-canvas');
-  const ctx = canvas.getContext('2d', { alpha: true });
-
-  const COLORS = ['#70a5fd', '#bf91f3', '#38bdae', '#7dcfff', '#f7768e'];
-  const PARTICLE_COUNT = window.innerWidth < 768 ? 260 : 520;
-  const FOV = 520;
-
-  let width = 0;
-  let height = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  let currentShape = 'torus';
-  let matrixMode = false;
-  let matrixDrops = [];
-  const matrixChars = '01.<>/#{}[]$*+=C#NETFLUTTERDART'.split('');
-
-  const mouse = { x: -9999, y: -9999, nx: 0, ny: 0, active: false };
-  let rotX = 0;
-  let rotY = 0;
-  let targetRotX = 0;
-  let targetRotY = 0;
-
-  const shockwaves = [];
-  const particles = [];
-
-  function resizeCanvas() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Re-init matrix columns
-    const cols = Math.ceil(width / 22);
-    matrixDrops = Array.from({ length: cols }, () => Math.random() * -50);
-  }
-
-  // Generate 3D target coordinates for each sculptural shape
-  function getShapePoint(shape, i, total) {
-    const t = i / total;
-    const scale = Math.min(width, height) * 0.31;
-
-    if (shape === 'torus') {
-      // 3D Trefoil Torus Knot
-      const u = t * Math.PI * 2 * 3;
-      const p = 2;
-      const q = 3;
-      const r = Math.cos(q * u) + 2.15;
-      const spread = ((i % 7) - 3) * 6;
-      const x = r * Math.cos(p * u) * (scale * 0.42) + spread;
-      const y = r * Math.sin(p * u) * (scale * 0.42) + spread * 0.6;
-      const z = -Math.sin(q * u) * (scale * 0.55) + ((i % 5) - 2) * 8;
-      return { x, y, z };
-    }
-
-    if (shape === 'helix') {
-      // 3D Double Helix (Software DNA)
-      const strand = i % 2 === 0 ? 1 : -1;
-      const isRung = i % 9 === 0;
-      const angle = t * Math.PI * 10;
-      const y = (t - 0.5) * scale * 2.3;
-      const radius = scale * 0.52;
-      if (isRung) {
-        const lerp = ((i * 13) % 10) / 10 * 2 - 1;
-        return {
-          x: Math.cos(angle) * radius * lerp,
-          y,
-          z: Math.sin(angle) * radius * lerp
-        };
-      }
-      return {
-        x: Math.cos(angle) * radius * strand,
-        y,
-        z: Math.sin(angle) * radius * strand
-      };
-    }
-
-    if (shape === 'atom') {
-      // 3D Quantum Atom with nucleus + 3 tilted orbital rings
-      if (i < total * 0.18) {
-        const phi = Math.acos(1 - 2 * ((i + 0.5) / (total * 0.18)));
-        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-        const r = scale * 0.24;
-        return {
-          x: r * Math.sin(phi) * Math.cos(theta),
-          y: r * Math.sin(phi) * Math.sin(theta),
-          z: r * Math.cos(phi)
-        };
-      }
-      const ringIdx = i % 3;
-      const angle = t * Math.PI * 2 * 6;
-      const rx = scale * 1.05;
-      const ry = scale * 0.38;
-      let x = Math.cos(angle) * rx;
-      let y = Math.sin(angle) * ry;
-      let z = ((i % 5) - 2) * 5;
-
-      // Tilt each ring
-      const tilt = (ringIdx * Math.PI) / 3;
-      const cosT = Math.cos(tilt);
-      const sinT = Math.sin(tilt);
-      const nx = x * cosT - y * sinT;
-      const ny = x * sinT + y * cosT;
-      const nz = z * cosT - ny * 0.35;
-      return { x: nx, y: ny, z: nz };
-    }
-
-    if (shape === 'wave') {
-      // 3D Cyber Wave Terrain Grid
-      const grid = Math.ceil(Math.sqrt(total));
-      const gx = i % grid;
-      const gz = Math.floor(i / grid);
-      const nx = (gx / grid - 0.5) * 2;
-      const nz = (gz / grid - 0.5) * 2;
-      const dist = Math.sqrt(nx * nx + nz * nz);
-      const x = nx * scale * 1.65;
-      const z = nz * scale * 1.65;
-      const y = Math.sin(dist * 7) * (scale * 0.34) + Math.cos(nx * 5) * 20;
-      return { x, y, z };
-    }
-
-    // 'galaxy' — 3D Logarithmic Spiral Galaxy Vortex
-    const arms = 4;
-    const arm = i % arms;
-    const radius = Math.pow(t, 0.72) * scale * 1.55;
-    const spin = radius * 0.015;
-    const angle = (arm * (Math.PI * 2)) / arms + spin + (Math.random() - 0.5) * 0.35;
-    const y = (Math.random() - 0.5) * (scale * 0.28) * (1 - t * 0.65);
-    return {
-      x: Math.cos(angle) * radius,
-      y,
-      z: Math.sin(angle) * radius
-    };
-  }
-
-  function initParticles() {
-    particles.length = 0;
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      const pt = getShapePoint(currentShape, i, PARTICLE_COUNT);
-      particles.push({
-        x: (Math.random() - 0.5) * 900,
-        y: (Math.random() - 0.5) * 900,
-        z: (Math.random() - 0.5) * 900,
-        tx: pt.x,
-        ty: pt.y,
-        tz: pt.z,
-        vx: 0,
-        vy: 0,
-        vz: 0,
-        size: 1.3 + Math.random() * 2.1,
-        color: COLORS[i % COLORS.length],
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-  }
-
-  function morphToShape(shape) {
-    if (!['torus', 'helix', 'atom', 'wave', 'galaxy'].includes(shape)) return;
-    currentShape = shape;
-    for (let i = 0; i < particles.length; i++) {
-      const pt = getShapePoint(shape, i, particles.length);
-      particles[i].tx = pt.x;
-      particles[i].ty = pt.y;
-      particles[i].tz = pt.z;
-    }
-
-    // Sync HUD active button
-    document.querySelectorAll('.hud-btn[data-shape]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.shape === shape);
-    });
-  }
-
-  function spawnShockwave(x, y) {
-    shockwaves.push({
-      x,
-      y,
-      radius: 8,
-      maxRadius: Math.min(width, height) * 0.45,
-      alpha: 0.9,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)]
-    });
-  }
-
-  function drawMatrixLayer() {
-    ctx.fillStyle = 'rgba(11, 13, 20, 0.14)';
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.font = '14px "JetBrains Mono", monospace';
-    for (let i = 0; i < matrixDrops.length; i++) {
-      const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
-      const x = i * 22;
-      const y = matrixDrops[i] * 22;
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(191, 145, 243, 0.72)' : 'rgba(56, 189, 174, 0.78)';
-      ctx.fillText(text, x, y);
-
-      if (y > height && Math.random() > 0.975) {
-        matrixDrops[i] = 0;
-      }
-      matrixDrops[i] += 0.65;
-    }
-  }
-
-  let time = 0;
-
-  function renderCosmos() {
-    time += 0.008;
-
-    if (matrixMode) {
-      drawMatrixLayer();
-    } else {
-      ctx.clearRect(0, 0, width, height);
-    }
-
-    // Smooth camera rotation driven by time + mouse
-    targetRotY = time * 0.55 + mouse.nx * 0.65;
-    targetRotX = Math.sin(time * 0.35) * 0.25 + mouse.ny * 0.45;
-    rotY += (targetRotY - rotY) * 0.05;
-    rotX += (targetRotX - rotX) * 0.05;
-
-    const cosY = Math.cos(rotY);
-    const sinY = Math.sin(rotY);
-    const cosX = Math.cos(rotX);
-    const sinX = Math.sin(rotX);
-
-    const cx = width * 0.52;
-    const cy = height * 0.5;
-    const projected = [];
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-
-      // Spring physics toward target 3D sculpture
-      const waveOffset = currentShape === 'wave' ? Math.sin(time * 3 + p.phase) * 14 : Math.sin(time * 1.6 + p.phase) * 3;
-      p.vx += (p.tx - p.x) * 0.032;
-      p.vy += (p.ty + waveOffset - p.y) * 0.032;
-      p.vz += (p.tz - p.z) * 0.032;
-
-      p.vx *= 0.82;
-      p.vy *= 0.82;
-      p.vz *= 0.82;
-
-      p.x += p.vx;
-      p.y += p.vy;
-      p.z += p.vz;
-
-      // 3D Rotation Y then X
-      const x1 = p.x * cosY - p.z * sinY;
-      const z1 = p.z * cosY + p.x * sinY;
-      const y2 = p.y * cosX - z1 * sinX;
-      const z2 = z1 * cosX + p.y * sinX;
-
-      const depth = FOV + z2 + 260;
-      if (depth <= 20) continue;
-
-      const scale = FOV / depth;
-      let sx = cx + x1 * scale;
-      let sy = cy + y2 * scale;
-
-      // Mouse gravitational repulsion
-      if (mouse.active) {
-        const dx = sx - mouse.x;
-        const dy = sy - mouse.y;
-        const distSq = dx * dx + dy * dy;
-        if (distSq < 22500 && distSq > 1) {
-          const dist = Math.sqrt(distSq);
-          const force = (150 - dist) / 150;
-          sx += (dx / dist) * force * 34;
-          sy += (dy / dist) * force * 34;
-        }
-      }
-
-      // Shockwave ripple push
-      for (let s = 0; s < shockwaves.length; s++) {
-        const sw = shockwaves[s];
-        const dx = sx - sw.x;
-        const dy = sy - sw.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (Math.abs(dist - sw.radius) < 38 && dist > 1) {
-          const impulse = (1 - Math.abs(dist - sw.radius) / 38) * 28 * sw.alpha;
-          sx += (dx / dist) * impulse;
-          sy += (dy / dist) * impulse;
-        }
-      }
-
-      const alpha = Math.max(0.12, Math.min(0.95, scale * 1.15));
-      projected.push({ sx, sy, scale, alpha, size: p.size * scale, color: p.color, z: z2 });
-    }
-
-    // Draw subtle synaptic connections among front particles
-    const maxConnect = Math.min(projected.length, 150);
-    ctx.lineWidth = 0.65;
-    for (let i = 0; i < maxConnect; i++) {
-      const a = projected[i];
-      for (let j = i + 1; j < maxConnect; j += 3) {
-        const b = projected[j];
-        const dx = a.sx - b.sx;
-        const dy = a.sy - b.sy;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 6400) {
-          const lineAlpha = (1 - d2 / 6400) * 0.22 * Math.min(a.alpha, b.alpha);
-          ctx.strokeStyle = `rgba(112, 165, 253, ${lineAlpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.moveTo(a.sx, a.sy);
-          ctx.lineTo(b.sx, b.sy);
-          ctx.stroke();
-        }
-      }
-    }
-
-    // Draw particles
-    for (let i = 0; i < projected.length; i++) {
-      const pt = projected[i];
-      ctx.globalAlpha = pt.alpha;
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.sx, pt.sy, Math.max(0.7, pt.size), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // Update & render neon shockwaves
-    for (let s = shockwaves.length - 1; s >= 0; s--) {
-      const sw = shockwaves[s];
-      sw.radius += 11;
-      sw.alpha *= 0.94;
-
-      ctx.save();
-      ctx.strokeStyle = sw.color;
-      ctx.globalAlpha = Math.max(0, sw.alpha);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      if (sw.alpha < 0.03 || sw.radius > sw.maxRadius) {
-        shockwaves.splice(s, 1);
-      }
-    }
-
-    if (!prefersReducedMotion) {
-      requestAnimationFrame(renderCosmos);
-    }
-  }
-
-  resizeCanvas();
-  initParticles();
-  renderCosmos();
-
-  window.addEventListener('resize', () => {
-    resizeCanvas();
-    morphToShape(currentShape);
-  });
-
-  window.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-    mouse.nx = (e.clientX / width - 0.5) * 2;
-    mouse.ny = (e.clientY / height - 0.5) * 2;
-    mouse.active = true;
-  }, { passive: true });
-
-  window.addEventListener('mouseleave', () => {
-    mouse.active = false;
-  });
-
-  // Click anywhere for a neon shockwave
-  window.addEventListener('click', (e) => {
-    if (e.target.closest('input, button, a')) return;
-    spawnShockwave(e.clientX, e.clientY);
-  });
-
-  // HUD Manual Morph Controls
-  document.querySelectorAll('.hud-btn[data-shape]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      morphToShape(btn.dataset.shape);
-      spawnShockwave(width / 2, height / 2);
-      showToast(`3D Field morphed -> ${btn.dataset.shape.toUpperCase()}`);
-    });
-  });
-
-  const matrixBtn = document.getElementById('btn-matrix-toggle');
-  function toggleMatrixMode(forceState) {
-    matrixMode = typeof forceState === 'boolean' ? forceState : !matrixMode;
-    matrixBtn.classList.toggle('matrix-on', matrixMode);
-    showToast(matrixMode ? 'Neon Matrix Mode: ENABLED' : 'Neon Matrix Mode: OFF');
-  }
-  matrixBtn.addEventListener('click', () => toggleMatrixMode());
-
-  /* ------------------------------------------------------------------------
-     2. CUSTOM MAGNETIC CURSOR (DESKTOP ONLY)
-     ------------------------------------------------------------------------ */
-  const cursorDot = document.getElementById('cursor-dot');
-  const cursorRing = document.getElementById('cursor-ring');
-  let ringX = 0;
-  let ringY = 0;
-
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !prefersReducedMotion) {
-    window.addEventListener('mousemove', (e) => {
-      cursorDot.style.opacity = '1';
-      cursorRing.style.opacity = '1';
-      cursorDot.style.left = `${e.clientX}px`;
-      cursorDot.style.top = `${e.clientY}px`;
-    }, { passive: true });
-
-    const animateRing = () => {
-      ringX += (mouse.x - ringX) * 0.16;
-      ringY += (mouse.y - ringY) * 0.16;
-      cursorRing.style.left = `${ringX}px`;
-      cursorRing.style.top = `${ringY}px`;
-      requestAnimationFrame(animateRing);
-    };
-    animateRing();
-
-    document.querySelectorAll('a, button, .tilt-card, input').forEach(el => {
-      el.addEventListener('mouseenter', () => cursorRing.classList.add('hovering'));
-      el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovering'));
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     3. 3D PERSPECTIVE TILT CARDS & MAGNETIC BUTTONS
-     ------------------------------------------------------------------------ */
-  if (!prefersReducedMotion) {
-    document.querySelectorAll('.tilt-card').forEach(card => {
-      const maxTilt = parseFloat(card.dataset.tiltMax || '7');
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const px = (x / rect.width) - 0.5;
-        const py = (y / rect.height) - 0.5;
-        card.style.setProperty('--mx', `${x}px`);
-        card.style.setProperty('--my', `${y}px`);
-        card.style.transform = `perspective(900px) rotateX(${(-py * maxTilt).toFixed(2)}deg) rotateY(${(px * maxTilt).toFixed(2)}deg) translateY(-3px)`;
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
-      });
-    });
-
-    document.querySelectorAll('.magnetic').forEach(btn => {
-      const strength = parseFloat(btn.dataset.magnetic || '0.25');
-      btn.addEventListener('mousemove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
-        const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
-        btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-      });
-      btn.addEventListener('mouseleave', () => {
-        btn.style.transform = '';
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     4. TYPEWRITER + CYBER-CIPHER TEXT SCRAMBLE
-     ------------------------------------------------------------------------ */
-  const typewriterEl = document.getElementById('typewriter-text');
-  const phrases = [
-    'Software Engineer',
-    'Building Cross-Platform Apps in Flutter',
-    'Architecting Scalable .NET Backends',
-    'Turning Ideas into Clean, Fast Code'
-  ];
-
-  let phraseIdx = 0;
-  let charIdx = 0;
-  let deleting = false;
-
-  function tickTypewriter() {
-    const current = phrases[phraseIdx];
-    if (!deleting) {
-      charIdx++;
-      typewriterEl.textContent = current.slice(0, charIdx);
-      if (charIdx === current.length) {
-        deleting = true;
-        setTimeout(tickTypewriter, 1900);
-        return;
-      }
-      setTimeout(tickTypewriter, 52);
-    } else {
-      charIdx--;
-      typewriterEl.textContent = current.slice(0, charIdx);
-      if (charIdx === 0) {
-        deleting = false;
-        phraseIdx = (phraseIdx + 1) % phrases.length;
-        setTimeout(tickTypewriter, 350);
-        return;
-      }
-      setTimeout(tickTypewriter, 28);
-    }
-  }
-  tickTypewriter();
-
-  const CIPHER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>#*';
-  function scrambleElement(el) {
-    if (prefersReducedMotion || el.dataset.scrambled === 'true') return;
-    el.dataset.scrambled = 'true';
-    const finalText = el.dataset.text || el.textContent;
-    let frame = 0;
-    const totalFrames = finalText.length * 2.2;
-
-    const timer = setInterval(() => {
-      let out = '';
-      for (let i = 0; i < finalText.length; i++) {
-        if (finalText[i] === ' ') {
-          out += ' ';
-        } else if (i < frame / 2.2) {
-          out += finalText[i];
-        } else {
-          out += CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
-        }
-      }
-      el.textContent = out;
-      frame++;
-      if (frame >= totalFrames) {
-        el.textContent = finalText;
-        clearInterval(timer);
-      }
-    }, 26);
-  }
-
-  /* ------------------------------------------------------------------------
-     5. SCROLL REVEAL, SECTION MORPHING, SKILL BARS & COUNTERS
-     ------------------------------------------------------------------------ */
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('visible');
-
-      // Scramble headings inside revealed block
-      if (entry.target.classList.contains('scramble-text')) {
-        scrambleElement(entry.target);
-      }
-      entry.target.querySelectorAll('.scramble-text').forEach(scrambleElement);
-
-      // Animate neon bars inside revealed block
-      entry.target.querySelectorAll('.neon-bar-fill[data-width]').forEach(bar => {
-        bar.style.width = bar.dataset.width;
-      });
-
-      // Animate counters
-      entry.target.querySelectorAll('.stat-num[data-count]').forEach(counter => {
-        if (counter.dataset.counted) return;
-        counter.dataset.counted = 'true';
-        const target = parseInt(counter.dataset.count, 10);
-        let cur = 0;
-        const step = Math.max(1, Math.ceil(target / 30));
-        const iv = setInterval(() => {
-          cur = Math.min(target, cur + step);
-          counter.textContent = String(cur);
-          if (cur >= target) clearInterval(iv);
-        }, 28);
-      });
-    });
-  }, { threshold: 0.14 });
-
-  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-  // Auto-morph 3D background & highlight nav link as user scrolls sections
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-link[data-section]');
-
-  const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const id = entry.target.id;
-      const shape = entry.target.dataset.shape;
-      if (shape && shape !== currentShape) {
-        morphToShape(shape);
-      }
-      navLinks.forEach(link => {
-        link.classList.toggle('active', link.dataset.section === id);
-      });
-    });
-  }, { threshold: 0.42 });
-
-  sections.forEach(sec => sectionObserver.observe(sec));
-
-  // Scroll Progress Bar & Navbar State
-  const scrollProgress = document.getElementById('scroll-progress');
-  const navbar = document.getElementById('navbar');
-
-  window.addEventListener('scroll', () => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-    scrollProgress.style.width = `${pct}%`;
-    navbar.classList.toggle('scrolled', scrollTop > 30);
-  }, { passive: true });
-
-  // Mobile Nav Drawer
-  const menuBtn = document.getElementById('nav-menu-btn');
-  const mobileMenu = document.getElementById('mobile-menu');
-  menuBtn.addEventListener('click', () => {
-    const open = mobileMenu.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', String(open));
-  });
-  mobileMenu.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => {
-      mobileMenu.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     6. SKILL CATEGORY FILTER
-     ------------------------------------------------------------------------ */
-  const filterBtns = document.querySelectorAll('#skill-filters .filter-btn');
-  const skillCards = document.querySelectorAll('#skills-grid .skill-card');
-
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter;
-      filterBtns.forEach(b => {
-        b.classList.toggle('active', b === btn);
-        b.setAttribute('aria-selected', String(b === btn));
-      });
-      skillCards.forEach(card => {
-        const match = filter === 'all' || card.dataset.cat === filter;
-        card.classList.toggle('hidden-card', !match);
-        if (match) {
-          card.classList.add('visible');
-          card.querySelectorAll('.neon-bar-fill[data-width]').forEach(bar => {
-            bar.style.width = bar.dataset.width;
-          });
-        }
-      });
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     7. INTERACTIVE DEVELOPER TERMINAL
-     ------------------------------------------------------------------------ */
-  const termOutput = document.getElementById('terminal-output');
-  const termForm = document.getElementById('terminal-form');
-  const termInput = document.getElementById('terminal-input');
-
-  function appendTermLine(html) {
-    const div = document.createElement('div');
-    div.className = 'term-line';
-    div.innerHTML = html;
-    termOutput.appendChild(div);
-    termOutput.scrollTop = termOutput.scrollHeight;
-  }
-
-  function runCommand(raw) {
-    const cmd = raw.trim().toLowerCase();
-    if (!cmd) return;
-
-    appendTermLine(`<span class="term-user">bishal@dev:~$</span> ${escapeHtml(raw.trim())}`);
-
-    if (cmd === 'help') {
-      appendTermLine(`<span class="term-accent">Available commands:</span>`);
-      appendTermLine(`  <span class="term-cmd">whoami</span>        — About Bishal Khatri`);
-      appendTermLine(`  <span class="term-cmd">skills</span>        — Core tech stack (.NET &amp; Flutter)`);
-      appendTermLine(`  <span class="term-cmd">projects</span>      — Featured builds &amp; repos`);
-      appendTermLine(`  <span class="term-cmd">contact</span>       — LinkedIn, GitHub &amp; Email`);
-      appendTermLine(`  <span class="term-cmd">morph &lt;shape&gt;</span> — torus | helix | atom | wave | galaxy`);
-      appendTermLine(`  <span class="term-cmd">matrix</span>        — Toggle Neon Matrix Rain mode`);
-      appendTermLine(`  <span class="term-cmd">clear</span>         — Clear terminal output`);
-      return;
-    }
-
-    if (cmd === 'whoami') {
-      appendTermLine(`Bishal Khatri — <span class="term-accent">Software Engineer</span>`);
-      appendTermLine(`Currently mastering <span class="term-cmd">.NET (C#)</span> &amp; <span class="term-cmd">Flutter (Dart)</span>.`);
-      appendTermLine(`Focused on clean architecture, mobile apps, and scalable APIs.`);
-      return;
-    }
-
-    if (cmd === 'skills') {
-      appendTermLine(`<span class="term-accent">Backend:</span>  .NET, ASP.NET Core, C#, REST APIs, SQL`);
-      appendTermLine(`<span class="term-accent">Mobile:</span>   Flutter, Dart, Cross-Platform UI &amp; Animations`);
-      appendTermLine(`<span class="term-accent">Tooling:</span>  Git, GitHub, VS Code, Visual Studio`);
-      return;
-    }
-
-    if (cmd === 'projects') {
-      appendTermLine(`1. <span class="term-cmd">Newzen Mitjyu (project-c)</span> — Flutter + Backend cross-platform app`);
-      appendTermLine(`2. <span class="term-cmd">.NET Clean API Lab</span>        — Modern ASP.NET Core architecture`);
-      appendTermLine(`3. <span class="term-cmd">Tokyo Night 3D Portfolio</span>  — You're standing inside it!`);
-      return;
-    }
-
-    if (cmd === 'contact' || cmd === 'social') {
-      appendTermLine(`LinkedIn : <span class="term-cmd">linkedin.com/in/bishal-khatri-641a9a306</span>`);
-      appendTermLine(`GitHub   : <span class="term-cmd">github.com/Bishal1991</span>`);
-      appendTermLine(`Email    : <span class="term-cmd">bk9506346@gmail.com</span>`);
-      return;
-    }
-
-    if (cmd.startsWith('morph ')) {
-      const shape = cmd.replace('morph ', '').trim();
-      if (['torus', 'helix', 'atom', 'wave', 'galaxy'].includes(shape)) {
-        morphToShape(shape);
-        spawnShockwave(width / 2, height / 2);
-        appendTermLine(`Morphed 3D particle universe to <span class="term-cmd">${shape.toUpperCase()}</span>.`);
-      } else {
-        appendTermLine(`Unknown shape. Try: <span class="term-cmd">torus, helix, atom, wave, galaxy</span>.`);
-      }
-      return;
-    }
-
-    if (cmd === 'matrix') {
-      toggleMatrixMode();
-      appendTermLine(`Neon Matrix Rain is now <span class="term-cmd">${matrixMode ? 'ON' : 'OFF'}</span>.`);
-      return;
-    }
-
-    if (cmd === 'clear') {
-      termOutput.innerHTML = '';
-      appendTermLine(`<span class="term-muted">Terminal cleared. Type 'help' for commands.</span>`);
-      return;
-    }
-
-    appendTermLine(`Command not found: <span class="term-accent">${escapeHtml(cmd)}</span>. Type <span class="term-cmd">help</span>.`);
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-
-  termForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    runCommand(termInput.value);
-    termInput.value = '';
-  });
-
-  document.querySelectorAll('#terminal-chips .term-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      runCommand(chip.dataset.cmd);
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     8. COPY EMAIL & TOAST NOTIFICATION
-     ------------------------------------------------------------------------ */
-  const toastEl = document.getElementById('toast');
+  // Shared state & DOM refs declared upfront (zero TDZ risk)
+  let activeChapter = null;
   let toastTimer = null;
+  let tunnelPaused = false;
+  let tunnelFilter = 'all';
+  let allProjects = [];
+
+  const toastEl = document.getElementById('toast');
+  const roadStage = document.getElementById('road-stage');
+  const roadCanvas = document.getElementById('road-canvas');
+  const roadCtx = roadCanvas.getContext('2d', { alpha: false });
+  const roadCardsLayer = document.getElementById('road-cards-layer');
+  const roadKmEl = document.getElementById('road-km');
+  const mileBtns = Array.from(document.querySelectorAll('#milepost-bar .mile-btn'));
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileDrawer = document.getElementById('mobile-drawer');
 
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
   }
 
+  /* ------------------------------------------------------------------------
+     1. 3D HORIZON ROAD ("THE PAGE DROPS FLAT") + 6 ROADSIDE HERO CARDS
+     ------------------------------------------------------------------------ */
+  const ROAD_STOPS = [
+    {
+      id: 'about',
+      num: '01',
+      side: -1,
+      badge: 'IDENTITY',
+      title: 'About Bishal',
+      desc: 'Software engineer building cross-platform Flutter apps and structured .NET backends.',
+      meta: 'Dossier + Live Code',
+      cta: 'Enter Stop →'
+    },
+    {
+      id: 'projects',
+      num: '02',
+      side: 1,
+      featured: true,
+      badge: '3D PHOTO TUNNEL',
+      title: 'Projects',
+      desc: 'CEE Prep Nepal, Adhyaan, Newzen & all public GitHub repositories in a 3D Photo Tunnel.',
+      meta: 'Live GitHub Sync',
+      cta: 'Enter Tunnel →'
+    },
+    {
+      id: 'skills',
+      num: '03',
+      side: -1,
+      badge: 'TECH STACK',
+      title: 'Skills',
+      desc: 'Official .NET, C#, Flutter, Dart, TypeScript & C++ stack mapped directly to real repos.',
+      meta: 'Proof-Mapped Matrix',
+      cta: 'Inspect Stack →'
+    },
+    {
+      id: 'architecture',
+      num: '04',
+      side: 1,
+      badge: 'SIMULATOR',
+      title: 'Architecture',
+      desc: 'Interactive request-flow simulator tracing Flutter clients through ASP.NET Core to SQL.',
+      meta: '3 Live Routes',
+      cta: 'Run Simulator →'
+    },
+    {
+      id: 'journey',
+      num: '05',
+      side: -1,
+      badge: 'TIMELINE',
+      title: 'Journey',
+      desc: 'Engineering evolution from C++ & WinForms desktop tools to ASP.NET Core & Flutter PWAs.',
+      meta: '4 Milestones',
+      cta: 'Read Timeline →'
+    },
+    {
+      id: 'contact',
+      num: '06',
+      side: 1,
+      badge: 'HORIZON FINISH',
+      title: 'Contact',
+      desc: 'Direct LinkedIn, GitHub, one-click email copy, and a developer dispatch console.',
+      meta: 'Open to Roles',
+      cta: 'Connect Now →'
+    }
+  ];
+
+  // True 3D world-space Z units along the converging highway
+  const STOP_SPACING = 2.55;
+  const FIRST_STOP_Z = 2.75;
+  const MAX_ROAD_POS = (ROAD_STOPS.length - 1) * STOP_SPACING;
+
+  let roadPos = 0;
+  let targetRoadPos = 0;
+  let isRoadDragging = false;
+  let roadDragMoved = 0;
+  let lastRoadY = 0;
+  let highCamera = false;
+  let camHeight = 1.08;
+  let roadMouseX = 0;
+  let smoothRoadSteer = 0;
+  let dropProgress = prefersReducedMotion ? 1 : 0;
+
+  let rw = 0;
+  let rh = 0;
+  function resizeRoadCanvas() {
+    const rect = roadCanvas.getBoundingClientRect();
+    rw = Math.max(320, rect.width || window.innerWidth);
+    rh = Math.max(320, rect.height || (window.innerHeight - 60));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    roadCanvas.width = Math.floor(rw * dpr);
+    roadCanvas.height = Math.floor(rh * dpr);
+    roadCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeRoadCanvas();
+  window.addEventListener('resize', resizeRoadCanvas);
+
+  const roadCardEls = [];
+  let hoveredStopIdx = -1;
+  let roadTime = 0;
+
+  ROAD_STOPS.forEach((stop, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'roadside-card' + (stop.featured ? ' is-featured' : '');
+    btn.dataset.open = stop.id;
+    btn.dataset.stop = String(idx);
+    btn.innerHTML = `
+      <div>
+        <div class="roadside-card-top">
+          <span class="roadside-num">${stop.num}</span>
+          <span class="roadside-badge">${stop.badge}</span>
+        </div>
+        <h2 class="roadside-title">${stop.title}</h2>
+        <p class="roadside-desc">${stop.desc}</p>
+      </div>
+      <div class="roadside-foot">
+        <span>${stop.meta}</span>
+        <span class="roadside-cta">${stop.cta}</span>
+      </div>
+    `;
+
+    btn.addEventListener('mouseenter', () => { hoveredStopIdx = idx; });
+    btn.addEventListener('mouseleave', () => { if (hoveredStopIdx === idx) hoveredStopIdx = -1; });
+    btn.addEventListener('click', () => {
+      if (roadDragMoved > 10) return;
+      targetRoadPos = idx * STOP_SPACING;
+      openChapter(stop.id);
+    });
+
+    roadCardsLayer.appendChild(btn);
+    roadCardEls.push(btn);
+  });
+
+  roadStage.classList.remove('is-dropping');
+
+  document.getElementById('btn-drop-toggle').addEventListener('click', () => {
+    highCamera = !highCamera;
+    showToast(highCamera ? 'Camera: HIGH OVERLOOK' : 'Camera: LOW HORIZON DRIVE');
+  });
+
+  document.getElementById('brand-home').addEventListener('click', () => {
+    closeAllChapters();
+    targetRoadPos = 0;
+  });
+
+  mileBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const stopIdx = parseInt(btn.dataset.stop, 10);
+      targetRoadPos = stopIdx * STOP_SPACING;
+    });
+  });
+
+  // Wheel, Drag & Mouse-Steer Driving on the 3D Horizon Road
+  window.addEventListener('wheel', (e) => {
+    if (activeChapter) return;
+    targetRoadPos = Math.max(0, Math.min(MAX_ROAD_POS, targetRoadPos + e.deltaY * 0.0042));
+  }, { passive: true });
+
+  roadStage.addEventListener('pointerdown', (e) => {
+    if (activeChapter || e.target.closest('.road-hud, .site-header')) return;
+    isRoadDragging = true;
+    roadDragMoved = 0;
+    lastRoadY = e.clientY;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!activeChapter) {
+      roadMouseX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+    }
+    if (!isRoadDragging || activeChapter) return;
+    const dy = e.clientY - lastRoadY;
+    roadDragMoved += Math.abs(dy);
+    lastRoadY = e.clientY;
+    targetRoadPos = Math.max(0, Math.min(MAX_ROAD_POS, targetRoadPos - dy * 0.0085));
+  }, { passive: true });
+
+  window.addEventListener('pointerup', () => {
+    isRoadDragging = false;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (activeChapter) closeAllChapters();
+      if (!mobileDrawer.hidden) closeMobileDrawer();
+      return;
+    }
+    if (activeChapter) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      targetRoadPos = Math.min(MAX_ROAD_POS, targetRoadPos + STOP_SPACING);
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      targetRoadPos = Math.max(0, targetRoadPos - STOP_SPACING);
+    }
+  });
+
+  // True 3D Pinhole Projection synchronized between Highway Canvas & Vertical Hovering Cards
+  function projectRoad(wx, wy, wz, vpX, horizonY, focal, camH) {
+    const scale = focal / wz;
+    return {
+      x: vpX + wx * scale,
+      y: horizonY + (camH - wy) * scale,
+      scale
+    };
+  }
+
+  function drawHorizonRoad(vpX, horizonY, focal, camH) {
+    const ctx = roadCtx;
+
+    // 1. Deep obsidian sky warming cleanly toward the horizon line (strictly above horizonY)
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+    skyGrad.addColorStop(0, '#090a0d');
+    skyGrad.addColorStop(0.62, '#100d0e');
+    skyGrad.addColorStop(0.92, '#2a160d');
+    skyGrad.addColorStop(1, '#5a2a14');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, rw, horizonY);
+
+    // Subtle radial horizon sun-haze centered on the road vanishing point
+    const sunGrad = ctx.createRadialGradient(vpX, horizonY, 6, vpX, horizonY, rw * 0.42);
+    sunGrad.addColorStop(0, 'rgba(232, 168, 56, 0.42)');
+    sunGrad.addColorStop(0.32, 'rgba(232, 122, 53, 0.2)');
+    sunGrad.addColorStop(1, 'rgba(9, 10, 13, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(0, 0, rw, horizonY);
+
+    // 2. Ground terrain plane strictly BELOW horizonY
+    const groundGrad = ctx.createLinearGradient(0, horizonY, 0, rh);
+    groundGrad.addColorStop(0, '#1a110d');
+    groundGrad.addColorStop(0.16, '#0d0e13');
+    groundGrad.addColorStop(1, '#08090c');
+    ctx.fillStyle = groundGrad;
+    ctx.fillRect(0, horizonY, rw, rh - horizonY);
+
+    // Crisp vanishing horizon line separating sky and road world
+    const hlGrad = ctx.createLinearGradient(0, horizonY, rw, horizonY);
+    hlGrad.addColorStop(0, 'rgba(232, 122, 53, 0.08)');
+    hlGrad.addColorStop(0.35, 'rgba(232, 122, 53, 0.72)');
+    hlGrad.addColorStop(0.5, 'rgba(243, 239, 230, 0.92)');
+    hlGrad.addColorStop(0.65, 'rgba(232, 122, 53, 0.72)');
+    hlGrad.addColorStop(1, 'rgba(232, 122, 53, 0.08)');
+    ctx.fillStyle = hlGrad;
+    ctx.fillRect(0, horizonY - 1, rw, 1.5);
+
+    const ROAD_HALF_W = 1.05;
+    const CURB_W = 0.1;
+    const NEAR_Z = 0.45;
+    const FAR_Z = 42;
+
+    // 3. Subtle desert/architectural perspective terrain grid on both sides of road
+    ctx.strokeStyle = 'rgba(232, 122, 53, 0.09)';
+    ctx.lineWidth = 1;
+    for (let gx = -8; gx <= 8; gx++) {
+      if (Math.abs(gx) <= 1) continue;
+      const pNear = projectRoad(gx * 1.15, 0, NEAR_Z, vpX, horizonY, focal, camH);
+      ctx.beginPath();
+      ctx.moveTo(vpX, horizonY);
+      ctx.lineTo(pNear.x, pNear.y);
+      ctx.stroke();
+    }
+
+    // Horizontal receding distance ribs across the ground
+    const gridSpacing = 1.25;
+    const gridOffset = ((roadPos % gridSpacing) + gridSpacing) % gridSpacing;
+    for (let gz = 0.9; gz < 26; gz += gridSpacing) {
+      const z = gz - gridOffset;
+      if (z <= NEAR_Z) continue;
+      const p = projectRoad(0, 0, z, vpX, horizonY, focal, camH);
+      if (p.y > rh) continue;
+      const fade = Math.max(0, Math.min(0.16, (1 - z / 26) * 0.2));
+      ctx.strokeStyle = `rgba(243, 239, 230, ${fade.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, p.y);
+      ctx.lineTo(rw, p.y);
+      ctx.stroke();
+    }
+
+    // 4. Main Converging 3D Highway Asphalt Trapezoid (pinpoint at vpX, horizonY -> wide at bottom)
+    const nearLeft = projectRoad(-ROAD_HALF_W, 0, NEAR_Z, vpX, horizonY, focal, camH);
+    const nearRight = projectRoad(ROAD_HALF_W, 0, NEAR_Z, vpX, horizonY, focal, camH);
+    const farLeft = projectRoad(-ROAD_HALF_W, 0, FAR_Z, vpX, horizonY, focal, camH);
+    const farRight = projectRoad(ROAD_HALF_W, 0, FAR_Z, vpX, horizonY, focal, camH);
+
+    const asphaltGrad = ctx.createLinearGradient(0, horizonY, 0, rh);
+    asphaltGrad.addColorStop(0, '#2c1910');
+    asphaltGrad.addColorStop(0.14, '#161820');
+    asphaltGrad.addColorStop(0.65, '#101218');
+    asphaltGrad.addColorStop(1, '#0b0c10');
+
+    ctx.beginPath();
+    ctx.moveTo(farLeft.x, horizonY);
+    ctx.lineTo(farRight.x, horizonY);
+    ctx.lineTo(nearRight.x, nearRight.y);
+    ctx.lineTo(nearLeft.x, nearLeft.y);
+    ctx.closePath();
+    ctx.fillStyle = asphaltGrad;
+    ctx.fill();
+
+    // 5. True 3D Foreshortened Alternating Curb Stripes + Centerline Dashes
+    const segLen = 0.85;
+    const baseIdx = Math.floor(roadPos / segLen);
+    const frac = roadPos - baseIdx * segLen;
+
+    for (let s = 34; s >= 0; s--) {
+      const zFar = (s + 1) * segLen - frac;
+      const zNear = s * segLen - frac;
+      if (zFar <= NEAR_Z) continue;
+      const zN = Math.max(NEAR_Z, zNear);
+      const isEven = (baseIdx + s) % 2 === 0;
+      const depthFade = Math.max(0, Math.min(1, 1 - zFar / 30));
+
+      // Alternating left & right curbs converging to the vanishing point
+      [-1, 1].forEach(side => {
+        const innerX = side * ROAD_HALF_W;
+        const outerX = side * (ROAD_HALF_W + CURB_W);
+        const fIn = projectRoad(innerX, 0, zFar, vpX, horizonY, focal, camH);
+        const fOut = projectRoad(outerX, 0, zFar, vpX, horizonY, focal, camH);
+        const nOut = projectRoad(outerX, 0, zN, vpX, horizonY, focal, camH);
+        const nIn = projectRoad(innerX, 0, zN, vpX, horizonY, focal, camH);
+
+        ctx.beginPath();
+        ctx.moveTo(fIn.x, fIn.y);
+        ctx.lineTo(fOut.x, fOut.y);
+        ctx.lineTo(nOut.x, nOut.y);
+        ctx.lineTo(nIn.x, nIn.y);
+        ctx.closePath();
+        ctx.fillStyle = isEven
+          ? `rgba(232, 122, 53, ${(depthFade * 0.82).toFixed(3)})`
+          : `rgba(243, 239, 230, ${(depthFade * 0.42).toFixed(3)})`;
+        ctx.fill();
+      });
+
+      // Moving Dashed Amber Centerline
+      if (isEven) {
+        const dashHalf = 0.032;
+        const fL = projectRoad(-dashHalf, 0, zFar, vpX, horizonY, focal, camH);
+        const fR = projectRoad(dashHalf, 0, zFar, vpX, horizonY, focal, camH);
+        const nR = projectRoad(dashHalf, 0, zN, vpX, horizonY, focal, camH);
+        const nL = projectRoad(-dashHalf, 0, zN, vpX, horizonY, focal, camH);
+
+        ctx.beginPath();
+        ctx.moveTo(fL.x, fL.y);
+        ctx.lineTo(fR.x, fR.y);
+        ctx.lineTo(nR.x, nR.y);
+        ctx.lineTo(nL.x, nL.y);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(232, 168, 56, ${(depthFade * 0.92).toFixed(3)})`;
+        ctx.fill();
+      }
+    }
+
+    // 6. Glowing Shoulder Lines converging strictly into the Vanishing Point
+    ctx.strokeStyle = 'rgba(232, 168, 56, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(vpX, horizonY);
+    ctx.lineTo(nearLeft.x, nearLeft.y);
+    ctx.moveTo(vpX, horizonY);
+    ctx.lineTo(nearRight.x, nearRight.y);
+    ctx.stroke();
+
+    // Subtle vanishing-point glow beacon right on the horizon
+    const vpGlow = ctx.createRadialGradient(vpX, horizonY, 1, vpX, horizonY, 54);
+    vpGlow.addColorStop(0, 'rgba(243, 239, 230, 0.72)');
+    vpGlow.addColorStop(0.35, 'rgba(232, 168, 56, 0.35)');
+    vpGlow.addColorStop(1, 'rgba(232, 122, 53, 0)');
+    ctx.fillStyle = vpGlow;
+    ctx.beginPath();
+    ctx.arc(vpX, horizonY, 54, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function renderRoadLoop() {
+    roadPos += (targetRoadPos - roadPos) * 0.1;
+    if (!prefersReducedMotion) {
+      roadTime += 0.025;
+      if (dropProgress < 1) dropProgress = Math.min(1, dropProgress + 0.028);
+    }
+
+    // Smooth ease-out "drop flat" intro on camera elevation
+    const dropEase = 1 - Math.pow(1 - dropProgress, 3);
+    const desiredCamH = highCamera ? 1.48 : 1.06;
+    camHeight += (desiredCamH - camHeight) * 0.08;
+    const effectiveCamH = 0.45 + (camHeight - 0.45) * dropEase;
+
+    smoothRoadSteer += (roadMouseX - smoothRoadSteer) * 0.06;
+    const vpX = rw * 0.5 + smoothRoadSteer * 26;
+    const horizonY = rh * (0.28 + 0.08 * dropEase); // Settles cleanly at 36% from top
+    const focal = Math.min(rw, rh) * 0.78;
+
+    drawHorizonRoad(vpX, horizonY, focal, effectiveCamH);
+
+    // Project all 6 Vertical Hovering Roadside Hero Cards using the EXACT same 3D camera
+    const isNarrow = rw < 900;
+    const cardWorldX = isNarrow ? 1.38 : 1.58;
+    const baseCardW = isNarrow ? 224 : 278;
+    let closestIdx = 0;
+    let minDist = Infinity;
+
+    for (let i = 0; i < ROAD_STOPS.length; i++) {
+      const stop = ROAD_STOPS[i];
+      const el = roadCardEls[i];
+
+      const stopWorldZ = FIRST_STOP_Z + i * STOP_SPACING;
+      const wz = stopWorldZ - roadPos;
+      const distFromIdeal = Math.abs(wz - FIRST_STOP_Z);
+      if (distFromIdeal < minDist) {
+        minDist = distFromIdeal;
+        closestIdx = i;
+      }
+
+      if (wz <= 0.75 || wz > 22) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        continue;
+      }
+
+      const floatBob = prefersReducedMotion ? 0 : Math.sin(roadTime + i * 1.15) * 0.045;
+      const hoverLift = hoveredStopIdx === i ? 0.1 : 0;
+      const wy = 0.12 + floatBob + hoverLift; // Hovering cleanly above roadside asphalt!
+
+      const pt = projectRoad(stop.side * cardWorldX, wy, wz, vpX, horizonY, focal, effectiveCamH);
+      // True perspective card scale matching the converging highway
+      const cardScale = Math.max(0.16, Math.min(1.06, (FIRST_STOP_Z / wz) * (isNarrow ? 0.86 : 0.95)));
+      const yawY = stop.side * -12;
+
+      // Safety clamp so foreground roadside cards are NEVER clipped off left/right edges or bottom HUD
+      const halfW = (baseCardW * cardScale) * 0.5;
+      const safeX = wz >= 1.85 ? Math.max(halfW + 16, Math.min(rw - halfW - 16, pt.x)) : pt.x;
+      const safeY = wz >= 1.85 ? Math.min(rh - 74, pt.y) : pt.y;
+
+      let opacity = 1;
+      if (wz < 1.65) {
+        opacity = Math.max(0, (wz - 0.95) / 0.7);
+      } else if (wz > 14.5) {
+        opacity = Math.max(0, 1 - (wz - 14.5) / 6.5);
+      }
+
+      el.style.transform = `translate3d(${safeX.toFixed(1)}px, ${safeY.toFixed(1)}px, 0) translate(-50%, -100%) scale(${cardScale.toFixed(3)}) perspective(900px) rotateY(${yawY}deg)`;
+      el.style.opacity = opacity.toFixed(3);
+      el.style.pointerEvents = opacity > 0.22 ? 'auto' : 'none';
+      el.style.zIndex = String(Math.round(5000 - wz * 100));
+    }
+
+    roadKmEl.textContent = `KM 0${closestIdx + 1} / 0${ROAD_STOPS.length}`;
+    for (let i = 0; i < mileBtns.length; i++) {
+      mileBtns[i].classList.toggle('active', i === closestIdx);
+    }
+
+    requestAnimationFrame(renderRoadLoop);
+  }
+  renderRoadLoop();
+
+  /* ------------------------------------------------------------------------
+     2. CHAPTER OVERLAY ROUTING
+     ------------------------------------------------------------------------ */
+  function closeMobileDrawer() {
+    mobileDrawer.hidden = true;
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  menuToggle.addEventListener('click', () => {
+    const isHidden = mobileDrawer.hidden;
+    mobileDrawer.hidden = !isHidden;
+    menuToggle.setAttribute('aria-expanded', String(isHidden));
+  });
+
+  function openChapter(id) {
+    closeMobileDrawer();
+    document.querySelectorAll('.chapter-overlay.open').forEach(el => {
+      el.classList.remove('open');
+      el.setAttribute('aria-hidden', 'true');
+    });
+
+    const target = document.getElementById(`chapter-${id}`);
+    if (!target) return;
+    activeChapter = id;
+    target.classList.add('open');
+    target.setAttribute('aria-hidden', 'false');
+
+    // Sync road stop behind overlay
+    const stopIdx = ROAD_STOPS.findIndex(s => s.id === id);
+    if (stopIdx >= 0) targetRoadPos = stopIdx * STOP_SPACING;
+
+    if (id === 'projects') {
+      resizeTunnelCanvas();
+    }
+  }
+
+  function closeAllChapters() {
+    activeChapter = null;
+    document.querySelectorAll('.chapter-overlay.open').forEach(el => {
+      el.classList.remove('open');
+      el.setAttribute('aria-hidden', 'true');
+    });
+    tunnelStates.forEach(st => {
+      st.el.style.pointerEvents = 'none';
+    });
+  }
+
+  document.querySelectorAll('[data-open]:not(.roadside-card)').forEach(btn => {
+    btn.addEventListener('click', () => openChapter(btn.dataset.open));
+  });
+
+  document.querySelectorAll('[data-close-chapter]').forEach(btn => {
+    btn.addEventListener('click', closeAllChapters);
+  });
+
+  /* ------------------------------------------------------------------------
+     3. LIVE GITHUB PUBLIC REPO SYNC + FEATURED PINNING (CEE, ADHYAAN, NEWZEN)
+     ------------------------------------------------------------------------ */
+  const FALLBACK_PUBLIC_REPOS = [
+    {
+      name: 'cee-prep-nepal',
+      title: 'CEE Prep Nepal',
+      description: 'Nepal MEC CEE Prep — Flutter Web PWA with High-Yield Prediction Engine, Exam Simulator & Personal ROI Study Radar.',
+      language: 'Flutter / HTML',
+      html_url: 'https://github.com/Bishal1991/cee-prep-nepal',
+      isPublic: true,
+      featured: true
+    },
+    {
+      name: 'AuthorBooksAPI',
+      title: 'AuthorBooksAPI',
+      description: 'ASP.NET Core REST API managing authors and books with strongly-typed C# models.',
+      language: 'C#',
+      html_url: 'https://github.com/Bishal1991/AuthorBooksAPI',
+      isPublic: true
+    },
+    {
+      name: 'myShop',
+      title: 'myShop',
+      description: 'Cross-platform Flutter e-commerce mobile application built in Dart.',
+      language: 'Dart',
+      html_url: 'https://github.com/Bishal1991/myShop',
+      isPublic: true
+    },
+    {
+      name: 'SMS',
+      title: 'Student Management System (SMS)',
+      description: 'C# Student Management System for academic record tracking and administration.',
+      language: 'C#',
+      html_url: 'https://github.com/Bishal1991/SMS',
+      isPublic: true
+    },
+    {
+      name: 'green-square-chess',
+      title: 'Green Square Chess',
+      description: 'Interactive chess web application engineered with TypeScript.',
+      language: 'TypeScript',
+      html_url: 'https://github.com/Bishal1991/green-square-chess',
+      isPublic: true
+    },
+    {
+      name: 'chat-app',
+      title: 'Chat App',
+      description: 'Real-time web messaging application prototype.',
+      language: 'HTML',
+      html_url: 'https://github.com/Bishal1991/chat-app',
+      isPublic: true
+    },
+    {
+      name: 'Bishal1991.github.io',
+      title: '3D Horizon Road Portfolio',
+      description: 'Flat-dropped 3D horizon road and live GitHub Photo Tunnel portfolio.',
+      language: 'JavaScript / CSS',
+      html_url: 'https://github.com/Bishal1991/Bishal1991.github.io',
+      isPublic: true
+    },
+    {
+      name: 'college_demo_project',
+      title: 'College Demo Project',
+      description: 'Flutter & Dart application architecture showcase.',
+      language: 'Dart',
+      html_url: 'https://github.com/Bishal1991/college_demo_project',
+      isPublic: true
+    },
+    {
+      name: 'DAD_practice',
+      title: 'Desktop App Development (DAD)',
+      description: 'C# Desktop Application Development patterns and practice builds.',
+      language: 'C#',
+      html_url: 'https://github.com/Bishal1991/DAD_practice',
+      isPublic: true
+    },
+    {
+      name: 'home-page-of-instagram',
+      title: 'Instagram Feed UI Clone',
+      description: 'Responsive Flutter feed and navigation layout exercise in Dart.',
+      language: 'Dart',
+      html_url: 'https://github.com/Bishal1991/home-page-of-instagram',
+      isPublic: true
+    },
+    {
+      name: 'Winform_college',
+      title: 'WinForms College Suite',
+      description: 'Windows Forms C# desktop forms and data binding project.',
+      language: 'C#',
+      html_url: 'https://github.com/Bishal1991/Winform_college',
+      isPublic: true
+    },
+    {
+      name: 'lift_testing',
+      title: 'Lift Testing Simulator',
+      description: 'C# state-machine and elevator control testing simulation.',
+      language: 'C#',
+      html_url: 'https://github.com/Bishal1991/lift_testing',
+      isPublic: true
+    },
+    {
+      name: 'Flutter-Buttons-And-Navigation',
+      title: 'Flutter Buttons & Navigation',
+      description: 'Dart routing and interactive widget controls reference.',
+      language: 'Dart',
+      html_url: 'https://github.com/Bishal1991/Flutter-Buttons-And-Navigation',
+      isPublic: true
+    },
+    {
+      name: 'exp_tracker',
+      title: 'Expense Tracker',
+      description: 'C++ console expense ledger and financial tracking tool.',
+      language: 'C++',
+      html_url: 'https://github.com/Bishal1991/exp_tracker',
+      isPublic: true
+    },
+    {
+      name: 'SignIn_SignUp_page',
+      title: 'Sign-In / Sign-Up System',
+      description: 'C++ credential validation and user registration flow.',
+      language: 'C++',
+      html_url: 'https://github.com/Bishal1991/SignIn_SignUp_page',
+      isPublic: true
+    },
+    {
+      name: 'AuthorBookAPI',
+      title: 'AuthorBookAPI',
+      description: 'Backend API design exploration for author and book records.',
+      language: '.NET / API',
+      html_url: 'https://github.com/Bishal1991/AuthorBookAPI',
+      isPublic: true
+    },
+    {
+      name: 'just-visit',
+      title: 'Just Visit',
+      description: 'Web experiment repository on GitHub.',
+      language: 'Web',
+      html_url: 'https://github.com/Bishal1991/just-visit',
+      isPublic: true
+    }
+  ];
+
+  // Featured private spotlight definitions (automatically replaced by real public link if repo becomes public!)
+  const PRIVATE_FEATURED_FALLBACKS = [
+    {
+      match: /adhyaan/i,
+      name: 'adhyaan',
+      title: 'Adhyaan',
+      description: 'Flagship learning & study platform engineered for structured focus and progress tracking.',
+      language: 'Flutter / .NET',
+      html_url: null,
+      isPublic: false,
+      featured: true
+    },
+    {
+      match: /(newzen|project-c)/i,
+      name: 'newzen',
+      title: 'Newzen (newzen_mitjyu)',
+      description: 'Full-stack cross-platform Flutter application paired with a custom backend service.',
+      language: 'Flutter / Backend',
+      html_url: null,
+      isPublic: false,
+      featured: true
+    }
+  ];
+
+  const EXCLUDED_META_REPOS = new Set(['bishal1991', 'skills-github-pages']);
+
+  function prettifyRepoName(name) {
+    if (/^cee-prep-nepal$/i.test(name)) return 'CEE Prep Nepal';
+    if (/^sms$/i.test(name)) return 'Student Management System (SMS)';
+    if (/^bishal1991\.github\.io$/i.test(name)) return '3D Horizon Road Portfolio';
+    return name.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function classifyCategory(repo) {
+    const lang = (repo.language || '').toLowerCase();
+    const combined = `${repo.name} ${repo.description || ''} ${lang}`.toLowerCase();
+    if (lang.includes('c#') || combined.includes('.net') || combined.includes('winform') || combined.includes('api')) {
+      return 'dotnet';
+    }
+    if (lang.includes('dart') || combined.includes('flutter') || combined.includes('cee')) {
+      return 'flutter';
+    }
+    return 'other';
+  }
+
+  function normalizeProjects(publicRawList) {
+    const cleaned = publicRawList
+      .filter(r => r && r.name && !EXCLUDED_META_REPOS.has(r.name.toLowerCase()))
+      .map(r => {
+        const isFeatured = /(cee|adhyaan|newzen|project-c)/i.test(r.name);
+        return {
+          name: r.name,
+          title: r.title || prettifyRepoName(r.name),
+          description: r.description || `Public ${r.language || 'software'} repository by Bishal Khatri.`,
+          language: r.language || (/(cee)/i.test(r.name) ? 'Flutter PWA' : 'Code'),
+          html_url: r.html_url,
+          isPublic: true,
+          featured: isFeatured
+        };
+      });
+
+    // Inject non-clickable private cards for Adhyaan / Newzen ONLY if not yet public on GitHub
+    const extras = [];
+    PRIVATE_FEATURED_FALLBACKS.forEach(spec => {
+      const existsPublic = cleaned.some(r => spec.match.test(r.name));
+      if (!existsPublic) {
+        extras.push({
+          name: spec.name,
+          title: spec.title,
+          description: spec.description,
+          language: spec.language,
+          html_url: null,
+          isPublic: false,
+          featured: true
+        });
+      }
+    });
+
+    // Priority ordering: CEE -> Adhyaan -> Newzen -> other public repos
+    const rank = (p) => {
+      if (/cee/i.test(p.name)) return 1;
+      if (/adhyaan/i.test(p.name)) return 2;
+      if (/(newzen|project-c)/i.test(p.name)) return 3;
+      return 10;
+    };
+
+    const merged = [...cleaned, ...extras].map(p => ({ ...p, category: classifyCategory(p) }));
+    merged.sort((a, b) => rank(a) - rank(b));
+    return merged;
+  }
+
+  async function loadGitHubProjects() {
+    const syncEl = document.getElementById('tunnel-sync-status');
+    const countEl = document.getElementById('about-repo-count');
+
+    // Immediate initial render using fallback snapshot so tunnel is never empty
+    allProjects = normalizeProjects(FALLBACK_PUBLIC_REPOS);
+    buildTunnelCards();
+    renderSkillProof(activeSkillId);
+
+    try {
+      const cached = sessionStorage.getItem('bk_github_repos_v1');
+      let data = null;
+      if (cached) {
+        data = JSON.parse(cached);
+      } else {
+        const res = await fetch('https://api.github.com/users/Bishal1991/repos?per_page=100&sort=updated');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        data = await res.json();
+        sessionStorage.setItem('bk_github_repos_v1', JSON.stringify(data));
+      }
+
+      if (Array.isArray(data) && data.length > 0) {
+        allProjects = normalizeProjects(data);
+        const publicCount = data.length;
+        if (countEl) countEl.textContent = String(publicCount);
+        syncEl.textContent = `GITHUB LIVE // ${allProjects.length} PROJECTS (${allProjects.filter(p => p.isPublic).length} PUBLIC)`;
+        buildTunnelCards();
+        renderSkillProof(activeSkillId);
+        return;
+      }
+    } catch {
+      syncEl.textContent = `CATALOG READY // ${allProjects.length} PROJECTS`;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     4. SINGLE-MODE 3D PHOTO TUNNEL ENGINE (#chapter-projects)
+     ------------------------------------------------------------------------ */
+  const tunnelViewport = document.getElementById('tunnel-viewport');
+  const tunnelWorld = document.getElementById('tunnel-world');
+  const tunnelCanvas = document.getElementById('tunnel-canvas');
+  const tunnelCtx = tunnelCanvas.getContext('2d', { alpha: true });
+  const tunnelCounter = document.getElementById('tunnel-counter');
+  const focusNameEl = document.getElementById('focus-name');
+  const focusActionEl = document.getElementById('focus-action');
+
+  let tunnelProgress = 0;
+  let tunnelVelocity = 0;
+  let tunnelMouseX = 0;
+  let tunnelMouseY = 0;
+  let smoothSteerX = 0;
+  let smoothSteerY = 0;
+  let isTunnelDragging = false;
+  let tunnelDragMoved = 0;
+  let lastTunnelX = 0;
+  let lastTunnelY = 0;
+
+  let tunnelStates = [];
+  let visibleProjects = [];
+
+  function buildProjectArtSVG(proj, idx) {
+    const amber = '#e8a838';
+    const copper = '#e87a35';
+    const ok = '#34d399';
+    const ink = '#f3efe6';
+    const mode = idx % 4;
+    let motif = '';
+
+    if (proj.featured) {
+      motif = `
+        <rect x="34" y="18" width="232" height="84" rx="4" fill="#0b0c10" stroke="${copper}" stroke-opacity="0.75"/>
+        <rect x="48" y="34" width="96" height="8" rx="2" fill="${amber}"/>
+        <rect x="48" y="50" width="154" height="6" rx="2" fill="${ink}" opacity="0.45"/>
+        <rect x="48" y="66" width="62" height="22" rx="3" fill="${copper}" opacity="0.85"/>
+        <rect x="118" y="66" width="84" height="22" rx="3" fill="#171a22" stroke="rgba(243,239,230,0.2)"/>
+        <circle cx="242" cy="40" r="5" fill="${proj.isPublic ? ok : '#f87171'}"/>
+      `;
+    } else if (mode === 0) {
+      motif = `
+        <g fill="none">
+          <rect x="28" y="16" width="244" height="88" rx="4" stroke="rgba(243,239,230,0.2)"/>
+          <rect x="64" y="32" width="172" height="56" rx="3" stroke="${copper}" stroke-opacity="0.65"/>
+          <rect x="102" y="46" width="96" height="28" rx="2" stroke="${amber}" fill="rgba(232,122,53,0.12)"/>
+        </g>
+      `;
+    } else if (mode === 1) {
+      motif = `
+        <polyline points="26,88 74,72 118,80 162,42 208,56 272,28" fill="none" stroke="${amber}" stroke-width="2.2"/>
+        <circle cx="162" cy="42" r="4" fill="${ink}"/>
+        <circle cx="272" cy="28" r="4.5" fill="${copper}"/>
+      `;
+    } else if (mode === 2) {
+      motif = `
+        <rect x="36" y="20" width="104" height="80" rx="4" fill="#0b0c10" stroke="rgba(243,239,230,0.2)"/>
+        <rect x="160" y="20" width="104" height="80" rx="4" fill="#0b0c10" stroke="${amber}" stroke-opacity="0.65"/>
+        <path d="M 140 60 L 160 60" stroke="${copper}" stroke-width="2"/>
+        <rect x="48" y="36" width="60" height="6" rx="2" fill="${amber}"/>
+        <rect x="172" y="36" width="68" height="6" rx="2" fill="${ok}"/>
+      `;
+    } else {
+      motif = `
+        <circle cx="150" cy="60" r="38" fill="none" stroke="rgba(243,239,230,0.18)" stroke-dasharray="5 4"/>
+        <circle cx="150" cy="60" r="22" fill="none" stroke="${copper}" stroke-width="1.5"/>
+        <circle cx="150" cy="60" r="7" fill="${amber}"/>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <rect width="300" height="120" fill="#0e1016"/>
+        <g stroke="rgba(243,239,230,0.045)" stroke-width="1">
+          <line x1="0" y1="40" x2="300" y2="40"/>
+          <line x1="0" y1="80" x2="300" y2="80"/>
+          <line x1="75" y1="0" x2="75" y2="120"/>
+          <line x1="150" y1="0" x2="150" y2="120"/>
+          <line x1="225" y1="0" x2="225" y2="120"/>
+        </g>
+        ${motif}
+      </svg>`;
+  }
+
+  function buildTunnelCards() {
+    visibleProjects = allProjects.filter(p => {
+      if (tunnelFilter === 'all') return true;
+      if (tunnelFilter === 'featured') return p.featured;
+      return p.category === tunnelFilter;
+    });
+
+    tunnelWorld.innerHTML = '';
+    tunnelStates = [];
+    tunnelProgress = 0;
+
+    visibleProjects.forEach((proj, idx) => {
+      // Public repos are real clickable <a> links leading directly to GitHub; private repos are non-clickable <div>s!
+      const el = document.createElement(proj.isPublic ? 'a' : 'div');
+      el.className = `tunnel-card ${proj.isPublic ? 'is-public' : 'is-private'}${proj.featured ? ' is-featured' : ''}`;
+
+      if (proj.isPublic && proj.html_url) {
+        el.href = proj.html_url;
+        el.target = '_blank';
+        el.rel = 'noopener noreferrer';
+        el.addEventListener('click', (e) => {
+          if (tunnelDragMoved > 10) e.preventDefault();
+        });
+      } else {
+        el.setAttribute('aria-disabled', 'true');
+      }
+
+      const numStr = String(idx + 1).padStart(2, '0');
+      const leftBadge = proj.featured
+        ? `<span class="t-badge featured">${numStr} // BEST PROJECT</span>`
+        : `<span class="t-badge">${numStr}</span>`;
+      const rightBadge = proj.isPublic
+        ? `<span class="t-badge public">PUBLIC</span>`
+        : `<span class="t-badge private">PRIVATE</span>`;
+
+      el.innerHTML = `
+        <div class="tunnel-card-art">
+          ${buildProjectArtSVG(proj, idx)}
+          <div class="tunnel-card-badges">
+            ${leftBadge}
+            ${rightBadge}
+          </div>
+        </div>
+        <div class="tunnel-card-body">
+          <div>
+            <div class="tunnel-card-title">${escapeHtml(proj.title)}</div>
+            <p class="tunnel-card-desc">${escapeHtml(proj.description)}</p>
+          </div>
+          <div class="tunnel-card-foot">
+            <span class="t-lang">${escapeHtml(proj.language)}</span>
+            ${proj.isPublic
+              ? '<span class="t-open">Open GitHub ↗</span>'
+              : '<span class="t-locked">Private Repo</span>'}
+          </div>
+        </div>
+      `;
+
+      tunnelWorld.appendChild(el);
+      tunnelStates.push({
+        el,
+        proj,
+        x: 0,
+        y: 0,
+        z: -1600,
+        rotX: 0,
+        rotY: 0,
+        scale: 0.5,
+        opacity: 0
+      });
+    });
+  }
+
+  let tw = 0;
+  let th = 0;
+  function resizeTunnelCanvas() {
+    const rect = tunnelViewport.getBoundingClientRect();
+    tw = Math.max(300, rect.width);
+    th = Math.max(300, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    tunnelCanvas.width = Math.floor(tw * dpr);
+    tunnelCanvas.height = Math.floor(th * dpr);
+    tunnelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeTunnelCanvas);
+
+  let tunnelRingPhase = 0;
+
+  function drawTunnelBackdrop() {
+    tunnelCtx.clearRect(0, 0, tw, th);
+    const cx = tw * 0.5 + smoothSteerX * 56;
+    const cy = th * 0.5 + smoothSteerY * 34;
+
+    const ringCount = 16;
+    const baseStep = tunnelPaused ? 0 : 0.013;
+    tunnelRingPhase = (tunnelRingPhase + baseStep + Math.abs(tunnelVelocity) * 0.025) % 1;
+
+    for (let i = 0; i < ringCount; i++) {
+      const u = (i + tunnelRingPhase) / ringCount;
+      const depth = Math.pow(u, 2.2);
+      const rw = depth * tw * 1.18;
+      const rh = depth * th * 1.18;
+      const alpha = Math.sin(u * Math.PI) * 0.36;
+
+      tunnelCtx.save();
+      tunnelCtx.translate(cx, cy);
+      tunnelCtx.strokeStyle = i % 3 === 0
+        ? `rgba(232, 122, 53, ${(alpha * 1.35).toFixed(3)})`
+        : `rgba(243, 239, 230, ${(alpha * 0.6).toFixed(3)})`;
+      tunnelCtx.lineWidth = 0.8 + depth * 1.2;
+      tunnelCtx.strokeRect(-rw / 2, -rh / 2, rw, rh);
+      tunnelCtx.restore();
+    }
+
+    tunnelCtx.strokeStyle = 'rgba(232, 122, 53, 0.14)';
+    tunnelCtx.lineWidth = 1;
+    [[0, 0], [tw, 0], [0, th], [tw, th]].forEach(([x, y]) => {
+      tunnelCtx.beginPath();
+      tunnelCtx.moveTo(cx, cy);
+      tunnelCtx.lineTo(x, y);
+      tunnelCtx.stroke();
+    });
+  }
+
+  function animateTunnel() {
+    if (activeChapter === 'projects' && tunnelStates.length > 0) {
+      if (!isTunnelDragging && !tunnelPaused && !prefersReducedMotion) {
+        tunnelProgress += 0.0085;
+      }
+      tunnelProgress += tunnelVelocity;
+      tunnelVelocity *= 0.9;
+
+      smoothSteerX += (tunnelMouseX - smoothSteerX) * 0.07;
+      smoothSteerY += (tunnelMouseY - smoothSteerY) * 0.07;
+
+      drawTunnelBackdrop();
+
+      const n = tunnelStates.length;
+      const isNarrow = tw < 720;
+      let frontIdx = 0;
+      let maxZ = -99999;
+
+      for (let i = 0; i < n; i++) {
+        const st = tunnelStates[i];
+        // Spread cards smoothly along Z depth; invert index so #01 CEE starts nearest viewer!
+        const cycle = (((n - 1 - i) + tunnelProgress) % n + n) % n;
+        const u = cycle / n; // 0 (far vanishing point) -> 1 (right in front of viewer)
+
+        const tunnelDepth = 2250;
+        const tz = -1920 + u * tunnelDepth;
+
+        // Golden-angle tunnel cylinder distribution
+        const wallAngle = i * 2.39996 + u * 0.45;
+        const rx = (isNarrow ? tw * 0.28 : Math.min(370, tw * 0.31)) * (0.38 + u * 0.72);
+        const ry = (isNarrow ? th * 0.24 : Math.min(185, th * 0.29)) * (0.38 + u * 0.72);
+
+        const tx = Math.cos(wallAngle) * rx - smoothSteerX * (1 - u) * 110;
+        const ty = Math.sin(wallAngle) * ry - smoothSteerY * (1 - u) * 75;
+        const tRotY = -Math.cos(wallAngle) * 18;
+        const tRotX = Math.sin(wallAngle) * 11;
+        const tScale = 0.44 + u * 0.62;
+
+        let tOpacity = 1;
+        if (u < 0.14) tOpacity = u / 0.14;
+        else if (u > 0.89) tOpacity = Math.max(0, (1 - u) / 0.11);
+
+        const lerp = Math.abs(tz - st.z) > 1100 ? 1 : 0.13;
+        st.x += (tx - st.x) * lerp;
+        st.y += (ty - st.y) * lerp;
+        st.z += (tz - st.z) * lerp;
+        st.rotX += (tRotX - st.rotX) * lerp;
+        st.rotY += (tRotY - st.rotY) * lerp;
+        st.scale += (tScale - st.scale) * lerp;
+        st.opacity += (tOpacity - st.opacity) * lerp;
+
+        st.el.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, ${st.z.toFixed(1)}px) rotateX(${st.rotX.toFixed(2)}deg) rotateY(${st.rotY.toFixed(2)}deg) scale(${st.scale.toFixed(3)})`;
+        st.el.style.opacity = st.opacity.toFixed(3);
+        st.el.style.zIndex = String(Math.round(st.z + 3000));
+        st.el.style.pointerEvents = st.opacity > 0.35 && st.proj.isPublic ? 'auto' : 'none';
+
+        if (st.z > maxZ && st.opacity > 0.45) {
+          maxZ = st.z;
+          frontIdx = i;
+        }
+      }
+
+      const front = tunnelStates[frontIdx].proj;
+      tunnelCounter.textContent = `${String(frontIdx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+      focusNameEl.textContent = front.title;
+      focusActionEl.textContent = front.isPublic
+        ? 'Public repo — click frame to open GitHub ↗'
+        : 'Featured private repo — non-clickable preview';
+    }
+
+    requestAnimationFrame(animateTunnel);
+  }
+  animateTunnel();
+
+  // Tunnel interactions (wheel warp, drag warp, steering, filters, transport)
+  tunnelViewport.addEventListener('wheel', (e) => {
+    if (activeChapter !== 'projects') return;
+    e.preventDefault();
+    tunnelVelocity += e.deltaY * 0.0009;
+  }, { passive: false });
+
+  tunnelViewport.addEventListener('pointerdown', (e) => {
+    isTunnelDragging = true;
+    tunnelDragMoved = 0;
+    lastTunnelX = e.clientX;
+    lastTunnelY = e.clientY;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (activeChapter !== 'projects') return;
+    const rect = tunnelViewport.getBoundingClientRect();
+    tunnelMouseX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    tunnelMouseY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+
+    if (!isTunnelDragging) return;
+    const dx = e.clientX - lastTunnelX;
+    const dy = e.clientY - lastTunnelY;
+    tunnelDragMoved += Math.abs(dx) + Math.abs(dy);
+    lastTunnelX = e.clientX;
+    lastTunnelY = e.clientY;
+    tunnelVelocity += (dy - dx * 0.5) * 0.0022;
+  }, { passive: true });
+
+  window.addEventListener('pointerup', () => { isTunnelDragging = false; });
+
+  document.querySelectorAll('#tunnel-filters .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      tunnelFilter = btn.dataset.filter;
+      document.querySelectorAll('#tunnel-filters .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+      buildTunnelCards();
+    });
+  });
+
+  const tunnelPauseBtn = document.getElementById('tunnel-pause');
+  tunnelPauseBtn.addEventListener('click', () => {
+    tunnelPaused = !tunnelPaused;
+    tunnelPauseBtn.setAttribute('aria-pressed', String(tunnelPaused));
+    tunnelPauseBtn.textContent = tunnelPaused ? 'Play' : 'Pause';
+  });
+  document.getElementById('tunnel-prev').addEventListener('click', () => { tunnelVelocity -= 0.24; });
+  document.getElementById('tunnel-next').addEventListener('click', () => { tunnelVelocity += 0.24; });
+
+  /* ------------------------------------------------------------------------
+     5. CHAPTER 01 (ABOUT) — CODE FRAME TABS
+     ------------------------------------------------------------------------ */
+  const frameTabs = document.querySelectorAll('.frame-tab');
+  const codePanes = document.querySelectorAll('.code-pane');
+  frameTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.pane;
+      frameTabs.forEach(t => {
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-selected', String(t === tab));
+      });
+      codePanes.forEach(p => p.classList.toggle('active', p.dataset.pane === id));
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     6. CHAPTER 03 (SKILLS) — PROOF-MAPPED DEVICON TECH MATRIX
+     ------------------------------------------------------------------------ */
+  const SKILLS_DATA = [
+    {
+      id: 'dotnet',
+      name: '.NET & ASP.NET Core',
+      cat: 'Backend APIs',
+      icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dotnetcore/dotnetcore-original.svg',
+      desc: 'Building structured REST APIs, dependency injection, and clean layered server architecture.',
+      match: (p) => p.category === 'dotnet'
+    },
+    {
+      id: 'csharp',
+      name: 'C#',
+      cat: 'Language & Desktop',
+      icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg',
+      desc: 'Strongly-typed OOP, LINQ, async/await services, WinForms apps, and backend management systems.',
+      match: (p) => /c#/i.test(p.language) || p.category === 'dotnet'
+    },
+    {
+      id: 'flutter',
+      name: 'Flutter',
+      cat: 'Cross-Platform UI',
+      icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg',
+      desc: 'Shipping Android, iOS, and Flutter Web PWAs like CEE Prep Nepal, Adhyaan, and Newzen.',
+      match: (p) => p.category === 'flutter'
+    },
+    {
+      id: 'dart',
+      name: 'Dart',
+      cat: 'Reactive Client',
+      icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg',
+      desc: 'Null-safe typed models, async Futures/Streams, and clean widget state architecture.',
+      match: (p) => /dart/i.test(p.language) || p.category === 'flutter'
+    },
+    {
+      id: 'web',
+      name: 'TypeScript & Web',
+      cat: 'Frontend & Spatial',
+      icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg',
+      desc: 'Interactive web interfaces, 3D CSS/Canvas motion systems, and TypeScript apps.',
+      match: (p) => /(typescript|javascript|html|css|web)/i.test(p.language)
+    },
+    {
+      id: 'cpp',
+      name: 'C++ & Tooling',
+      cat: 'Systems & Git',
+      icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg',
+      desc: 'Core computer science fundamentals, CLI utilities, Git branching, and VS Code workflows.',
+      match: (p) => /c\+\+/i.test(p.language)
+    }
+  ];
+
+  let activeSkillId = 'dotnet';
+  const skillsMatrixEl = document.getElementById('skills-matrix');
+
+  function renderSkillsMatrix() {
+    skillsMatrixEl.innerHTML = '';
+    SKILLS_DATA.forEach(skill => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skill-tile' + (skill.id === activeSkillId ? ' active' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', String(skill.id === activeSkillId));
+      btn.innerHTML = `
+        <img src="${skill.icon}" alt="${skill.name}" width="28" height="28" loading="lazy" />
+        <span>
+          <span class="skill-tile-name">${skill.name}</span>
+          <span class="skill-tile-cat">${skill.cat}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        activeSkillId = skill.id;
+        renderSkillsMatrix();
+        renderSkillProof(skill.id);
+      });
+      skillsMatrixEl.appendChild(btn);
+    });
+  }
+
+  function renderSkillProof(skillId) {
+    const skill = SKILLS_DATA.find(s => s.id === skillId) || SKILLS_DATA[0];
+    document.getElementById('proof-kicker').textContent = `STACK // ${skill.cat.toUpperCase()}`;
+    document.getElementById('proof-title').textContent = skill.name;
+    document.getElementById('proof-desc').textContent = skill.desc;
+
+    const listEl = document.getElementById('proof-repos-list');
+    const matching = allProjects.filter(p => p.isPublic && skill.match(p)).slice(0, 5);
+    listEl.innerHTML = matching.length
+      ? matching.map(p => `
+          <a href="${p.html_url}" target="_blank" rel="noopener noreferrer" class="proof-repo-item">
+            <span>${escapeHtml(p.title)}</span>
+            <span class="proof-repo-arrow">${escapeHtml(p.language)} ↗</span>
+          </a>`).join('')
+      : `<div class="proof-repo-item"><span>Browse full profile on GitHub</span><span class="proof-repo-arrow">↗</span></div>`;
+  }
+
+  renderSkillsMatrix();
+
+  /* ------------------------------------------------------------------------
+     7. CHAPTER 04 (ARCHITECTURE) — INTERACTIVE REQUEST SIMULATOR
+     ------------------------------------------------------------------------ */
+  const SIM_ROUTES = {
+    cee: {
+      label: 'GET /api/cee/predict',
+      latency: '200 OK • 18ms',
+      lane: 2,
+      payload: {
+        project: 'cee-prep-nepal',
+        engine: 'HighYieldPredictionEngine',
+        subject: 'Biology & Physics',
+        confidence: 0.94,
+        recommendedTopics: ['Human Physiology', 'Electrostatics', 'Organic Mechanisms']
+      }
+    },
+    auth: {
+      label: 'POST /api/auth/login',
+      latency: '200 OK • 11ms',
+      lane: 1,
+      payload: {
+        service: 'ASP.NET Core Identity + JWT',
+        authenticated: true,
+        tokenType: 'Bearer',
+        expiresIn: '3600s',
+        role: 'Engineer'
+      }
+    },
+    books: {
+      label: 'GET /api/author-books',
+      latency: '200 OK • 14ms',
+      lane: 3,
+      payload: {
+        repository: 'Bishal1991/AuthorBooksAPI',
+        orm: 'Entity Framework Core',
+        recordsReturned: 12,
+        cached: false
+      }
+    }
+  };
+
+  function runArchitectureSim(routeKey) {
+    const spec = SIM_ROUTES[routeKey] || SIM_ROUTES.cee;
+    document.getElementById('sim-route-label').textContent = spec.label;
+    document.getElementById('sim-latency').textContent = spec.latency;
+    document.getElementById('sim-json').textContent = JSON.stringify(spec.payload, null, 2);
+
+    [1, 2, 3].forEach(lane => {
+      const isHit = lane === spec.lane;
+      document.getElementById(`path-lane-${lane}`).classList.toggle('is-active', isHit);
+      document.getElementById(`sim-pulse-lane${lane}`).setAttribute('opacity', isHit ? '1' : '0.18');
+      document.querySelector(`#node-lane-${lane} rect`).classList.toggle('arch-node-active', isHit);
+    });
+  }
+
+  document.querySelectorAll('#sim-controls .sim-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sim-controls .sim-btn').forEach(b => b.classList.toggle('active', b === btn));
+      runArchitectureSim(btn.dataset.route);
+    });
+  });
+  runArchitectureSim('cee');
+
+  /* ------------------------------------------------------------------------
+     8. CHAPTER 06 (CONTACT) — COPY EMAIL & DISPATCH CLI
+     ------------------------------------------------------------------------ */
   const copyEmailBtn = document.getElementById('copy-email-btn');
-  copyEmailBtn.addEventListener('click', async () => {
+  async function copyEmail() {
     const email = copyEmailBtn.dataset.email;
     try {
       await navigator.clipboard.writeText(email);
-      showToast(`Copied ${email} to clipboard!`);
+      showToast(`Copied ${email}`);
+      return true;
     } catch {
       window.location.href = `mailto:${email}`;
+      return false;
     }
+  }
+  copyEmailBtn.addEventListener('click', copyEmail);
+
+  const dispatchLog = document.getElementById('dispatch-log');
+  const dispatchForm = document.getElementById('dispatch-form');
+  const dispatchInput = document.getElementById('dispatch-input');
+
+  function logDispatch(text) {
+    const line = document.createElement('div');
+    line.textContent = text;
+    dispatchLog.appendChild(line);
+    dispatchLog.scrollTop = dispatchLog.scrollHeight;
+  }
+
+  dispatchForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const raw = dispatchInput.value.trim();
+    dispatchInput.value = '';
+    if (!raw) return;
+    const cmd = raw.toLowerCase();
+    logDispatch(`bishal@road:~$ ${raw}`);
+
+    if (cmd === 'road' || cmd === 'back') {
+      closeAllChapters();
+      return;
+    }
+    if (cmd === 'copy email' || cmd === 'email') {
+      await copyEmail();
+      logDispatch('> Copied bk9506346@gmail.com to clipboard.');
+      return;
+    }
+    if (cmd.startsWith('goto ')) {
+      const target = cmd.replace('goto ', '').trim();
+      if (ROAD_STOPS.some(s => s.id === target)) {
+        openChapter(target);
+        return;
+      }
+      logDispatch(`> Unknown stop. Try: ${ROAD_STOPS.map(s => s.id).join(', ')}`);
+      return;
+    }
+    if (cmd === 'clear') {
+      dispatchLog.innerHTML = '';
+      return;
+    }
+    logDispatch('> Commands: goto projects | goto skills | goto about | copy email | road | clear');
   });
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // Kick off live GitHub sync
+  loadGitHubProjects();
 })();
